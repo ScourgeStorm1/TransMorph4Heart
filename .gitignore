@@ -1,6 +1,6 @@
 # 数据集
 data/
-dataset/
+
 
 # 模型权重
 *.pt
