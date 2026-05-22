@@ -1,8 +1,8 @@
 # 数据集
 data/
 
-!/root/autodl-tmp/TransMorph/RaFD/TransMorph2D/data
-!/root/autodl-tmp/TransMorph/RaFD/TransMorph2D/data**
+!RaFD/TransMorph2D/data
+!RaFD/TransMorph2D/data**
 
 
 
