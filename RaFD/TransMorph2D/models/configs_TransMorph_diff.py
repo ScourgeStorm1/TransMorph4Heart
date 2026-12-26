@@ -59,3 +59,13 @@ def get_TransMorphDiff_config():
     config.prior_lambda = 40
     config.prior_lambda_mean = 40
     return config
+
+
+def get_TransMorphDiffSmall_config():
+    '''
+    A Small Probabilistic Diffeomorphic TransMorph Network (parameter-matched to TransMorph-Small)
+    '''
+    config = get_TransMorphDiff_config()
+    config.embed_dim = 48
+    config.num_heads = (4, 4, 4, 4)
+    return config

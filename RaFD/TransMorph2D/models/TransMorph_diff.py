@@ -265,13 +265,14 @@ class convBlock(nn.Module):
         self.residual = residual
 
     def forward(self, x):
-        x= self.conv(x)
+        identity = x
+        x = self.conv(x)
         if self.bn:
             x = self.bn(x)
         if self.nonlinear:
             x = self.nonlinear(x)
         if self.residual:
-            x += x
+            x = x + identity
 
         return x
 
@@ -292,13 +293,18 @@ class Bilinear(nn.Module):
         self.mode = mode
 
     def forward_stn(self, input1, input2):
-        input2_ordered = torch.zeros_like(input2)
-        input2_ordered[:, 0, ...] = input2[:, 1, ...]
-        input2_ordered[:, 1, ...] = input2[:, 0, ...]
+        with torch.amp.autocast(device_type=input2.device.type, enabled=False):
+            in1 = input1.float()
+            in2 = input2.float()
+            input2_ordered = torch.zeros_like(in2)
+            input2_ordered[:, 0, ...] = in2[:, 1, ...]
+            input2_ordered[:, 1, ...] = in2[:, 0, ...]
 
-        output = torch.nn.functional.grid_sample(input1, input2_ordered.permute([0, 2, 3, 1]), mode=self.mode,
-                                                     padding_mode=self.zero_boundary, align_corners=True)
-        return output
+            output = torch.nn.functional.grid_sample(
+                in1, input2_ordered.permute([0, 2, 3, 1]), mode=self.mode,
+                padding_mode=self.zero_boundary, align_corners=True
+            )
+            return output
 
     def forward(self, input1, input2):
         """
@@ -339,15 +345,16 @@ class TransMorphDiff(nn.Module):
         self.prior_lambda = prior_lambda
         self.prior_lambda_mean = prior_lambda_mean
         self.flow_vol_shape = self.low_res_img_sz
-        self.D = self._degree_matrix(self.flow_vol_shape)
-        self.D = (self.D).cuda()
-        self.loss_fn =  None
+        self.register_buffer('D', self._degree_matrix(self.flow_vol_shape))
+        self.loss_fn = None
 
-        self.id_transform = gen_identity_map(self.img_sz, 1.0).cuda()
-        self.id_transform  =self.id_transform.view([1]+list(self.id_transform.shape))
+        id_transform = gen_identity_map(self.img_sz, 1.0)
+        id_transform = id_transform.view([1] + list(id_transform.shape))
+        self.register_buffer('id_transform', id_transform)
 
-        """to compatiable to the mesh setting in voxel morph"""
-        self.low_res_id_transform = gen_identity_map(self.img_sz, 0.5, normalized=False).cuda()
+        """to compatible to the mesh setting in voxel morph"""
+        low_res_id = gen_identity_map(self.img_sz, 0.5, normalized=False).unsqueeze(0)
+        self.register_buffer('low_res_id_transform', low_res_id)
         self.encoders = nn.ModuleList()
         self.decoders = nn.ModuleList()
         self.bilinear = STN_ND_BCXYZ(np.array([1.,1.]),zero_boundary=True)
@@ -444,26 +451,31 @@ class TransMorphDiff(nn.Module):
         x = self.up1(x, f2)
         x = self.up2(x, f3)
         x = self.up3(x, f4)
-        flow_mean = self.flow_mean(x)
-        log_sigma = self.flow_sigma(x)
-        noise = torch.randn(flow_mean.shape).cuda()
-        if self.training:
-            flow = flow_mean + torch.exp(log_sigma / 2.0) * noise
-        else:
-            flow = flow_mean
-        for _ in range(self.int_steps):
-            deform_field = flow + self.low_res_id_transform
-            flow_1 = self.bilinear(flow, deform_field)
-            flow = flow_1 + flow
-        disp_field = F.interpolate(flow, scale_factor=2, mode='bilinear')
-        disp_field = self.scale_map(disp_field,np.array([1,1]))
-        deform_field = disp_field + affine_map
-        warped_source = self.bilinear_img(source, deform_field)
-        self.res_flow_mean  = flow
+        flow_mean = self.flow_mean(x).float()
+        log_sigma = self.flow_sigma(x).float()
+        with torch.amp.autocast(device_type=flow_mean.device.type, enabled=False):
+            noise = torch.randn_like(flow_mean)
+            if self.training:
+                flow = flow_mean + torch.exp(log_sigma / 2.0) * noise
+            else:
+                flow = flow_mean
+            low_res_id = self.low_res_id_transform.to(device=flow.device, dtype=torch.float32)
+            for _ in range(self.int_steps):
+                deform_field = flow + low_res_id
+                flow_1 = self.bilinear(flow, deform_field)
+                flow = flow_1 + flow
+            # Convert integrated half-res pixel flow to normalized [-2, 2] displacement BEFORE upsampling
+            # so corner-to-corner geometry matches exactly for any img_size.
+            disp_low_norm = self.scale_map(flow, np.array([1.0, 1.0]))
+            disp_field = F.interpolate(disp_low_norm, size=tuple(self.img_sz), mode='bilinear', align_corners=True)
+            affine_map = self.id_transform.to(device=disp_field.device, dtype=torch.float32)
+            deform_field = disp_field + affine_map
+            warped_source = self.bilinear_img(source.float(), deform_field)
+        self.res_flow_mean = flow
         self.res_log_sigma = log_sigma
         self.warped = warped_source
-        self.target = target
-        self.source = source
+        self.target = target.float()
+        self.source = source.float()
 
         return warped_source, deform_field, disp_field
 
@@ -528,48 +540,37 @@ class TransMorphDiff(nn.Module):
         strides = [1] * (ndims)  ##!!!!!!!!
         return conv_fn(z, filt_tf, padding= 1, stride =strides)  ##!!!!!!!!
 
-    def prec_loss(self, disp):  ##!!!!!!!!
+    def prec_loss(self, disp):
         """
-        a more manual implementation of the precision matrix term
-                mu * P * mu    where    P = D - A
-        where D is the degree matrix and A is the adjacency matrix
-                mu * P * mu = 0.5 * sum_i mu_i sum_j (mu_i - mu_j) = 0.5 * sum_i,j (mu_i - mu_j) ^ 2
-        where j are neighbors of i
-        Note: could probably do with a difference filter,
-        but the edges would be complicated unless tensorflow allowed for edge copying
+        Full 2D smoothness precision matrix term:
+            0.5 * mean( (du_x/dx)^2 + (du_x/dy)^2 + (du_y/dx)^2 + (du_y/dy)^2 )
+        Includes both normal and shear derivatives for both displacement components.
         """
         fd = fdt.FD_torch(np.array([1., 1.]))
-        dfx = fd.dXc(disp[:, 0, ...])
-        dfy = fd.dYc(disp[:, 1, ...])
-        l2 = dfx ** 2 + dfy ** 2
-        reg = l2.mean()
-        return reg * 0.5
+        du_dx = fd.dXc(disp[:, 0, ...])
+        du_dy = fd.dYc(disp[:, 0, ...])
+        dv_dx = fd.dXc(disp[:, 1, ...])
+        dv_dy = fd.dYc(disp[:, 1, ...])
+        l2 = du_dx ** 2 + du_dy ** 2 + dv_dx ** 2 + dv_dy ** 2
+        return l2.mean() * 0.5
 
     def kl_loss(self):
         """
-        KL loss
-        y_pred is assumed to be D*2 channels: first D for mean, next D for logsigma
-        D (number of dimensions) should be 1, 2 or 3
-        y_true is only used to get the shape
+        2D KL divergence loss for probabilistic diffeomorphic velocity field.
         """
-        # prepare inputs
-        ndims = 3
+        ndims = 2
         flow_mean = self.res_flow_mean
         log_sigma = self.res_log_sigma
-
-        # compute the degree matrix (only needs to be done once)
-        # we usually can't compute this until we know the ndims,
-        # which is a function of the data
+        D = self.D.to(device=log_sigma.device, dtype=log_sigma.dtype)
 
         # sigma terms
-        sigma_term = self.prior_lambda * self.D * torch.exp(log_sigma) - log_sigma  ##!!!!!!!!
-        sigma_term = torch.mean(sigma_term)  ##!!!!!!!!
+        sigma_term = self.prior_lambda * D * torch.exp(log_sigma) - log_sigma
+        sigma_term = torch.mean(sigma_term)
 
         # precision terms
-        prec_term = self.prior_lambda_mean * self.prec_loss(flow_mean)  # this is the jacobi loss
+        prec_term = self.prior_lambda_mean * self.prec_loss(flow_mean)
 
-        # combine terms
-        return 0.5 * ndims * (sigma_term + prec_term)  # ndims because we averaged over dimensions as well
+        return 0.5 * ndims * (sigma_term + prec_term)
 
     def recon_loss(self):
         """ reconstruction loss """
@@ -583,7 +584,7 @@ class TransMorphDiff(nn.Module):
         return sim_loss+ reg_loss
 
     def get_inverse_map(self,):
-        _, inverse_map = self.forward(self.target, self.source)
+        _, inverse_map, _ = self.forward((self.target, self.source))
         return inverse_map
 
     def weights_init(self):
@@ -598,4 +599,5 @@ class TransMorphDiff(nn.Module):
 
 CONFIGS = {
     'TransMorphDiff': configs.get_TransMorphDiff_config(),
+    'TransMorphDiff-Small': configs.get_TransMorphDiffSmall_config(),
 }

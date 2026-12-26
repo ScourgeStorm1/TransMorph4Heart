@@ -11,13 +11,11 @@ from __future__ import absolute_import
 # from builtins import object
 from abc import ABCMeta, abstractmethod
 import torch
-from torch.autograd import Variable
 import numpy as np
-from future.utils import with_metaclass
 
 MyTensor = torch.FloatTensor
 
-class FD(with_metaclass(ABCMeta, object)):
+class FD(metaclass=ABCMeta):
     """
     *FD* is the abstract class for finite differences. It includes most of the actual finite difference code,
     but requires the definition (in a derived class) of the methods *get_dimension*, *create_zero_array*, and *get_size_of_array*.
@@ -267,7 +265,7 @@ class FD(with_metaclass(ABCMeta, object)):
         pass
 
     @abstractmethod
-    def create_zero_array(self, sz):
+    def create_zero_array(self, sz, like=None):
         """
         Abstract method to create a zero array of a given size, sz. E.g., sz=[10,2,5]
 
@@ -297,7 +295,7 @@ class FD(with_metaclass(ABCMeta, object)):
         :param I: Input image [batch, channel, X, Y,Z]
         :return: Image with values at an x-index one larger
         """
-        rxp = self.create_zero_array(self.get_size_of_array(I))
+        rxp = self.create_zero_array(self.get_size_of_array(I), like=I)
         ndim = self.getdimension(I)
         if ndim in [1 + 1, 2 + 1, 3 + 1]:
             rxp[:, 0:-1] = I[:, 1:]
@@ -324,7 +322,7 @@ class FD(with_metaclass(ABCMeta, object)):
         :param I: Input image [batch, channel, X, Y, Z]
         :return: Image with values at an x-index one smaller
         """
-        rxm = self.create_zero_array(self.get_size_of_array(I))
+        rxm = self.create_zero_array(self.get_size_of_array(I), like=I)
         ndim = self.getdimension(I)
         if ndim in [1 + 1, 2 + 1, 3 + 1]:
             rxm[:, 1:] = I[:, 0:-1]
@@ -351,7 +349,7 @@ class FD(with_metaclass(ABCMeta, object)):
         :param I: Input image
         :return: Image with values at y-index one larger
         """
-        ryp = self.create_zero_array(self.get_size_of_array(I))
+        ryp = self.create_zero_array(self.get_size_of_array(I), like=I)
         ndim = self.getdimension(I)
         if ndim in [2 + 1, 3 + 1]:
             ryp[:, :, 0:-1] = I[:, :, 1:]
@@ -378,7 +376,7 @@ class FD(with_metaclass(ABCMeta, object)):
         :param I: Input image [batch, channel, X, Y, Z]
         :return: Image with values at y-index one smaller
         """
-        rym = self.create_zero_array(self.get_size_of_array(I))
+        rym = self.create_zero_array(self.get_size_of_array(I), like=I)
         ndim = self.getdimension(I)
         if ndim in [2 + 1, 3 + 1]:
             rym[:, :, 1:] = I[:, :, 0:-1]
@@ -406,7 +404,7 @@ class FD(with_metaclass(ABCMeta, object)):
         :param I: Input image [batch, channel, X, Y, Z]
         :return: Image with values at z-index one larger
         """
-        rzp = self.create_zero_array(self.get_size_of_array(I))
+        rzp = self.create_zero_array(self.get_size_of_array(I), like=I)
         ndim = self.getdimension(I)
         if ndim in [3 + 1]:
             rzp[:, :, :, 0:-1] = I[:, :, :, 1:]
@@ -434,7 +432,7 @@ class FD(with_metaclass(ABCMeta, object)):
         :param I: Input image [batch, channel, X, Y, Z]
         :return: Image with values at z-index one smaller
         """
-        rzm = self.create_zero_array(self.get_size_of_array(I))
+        rzm = self.create_zero_array(self.get_size_of_array(I), like=I)
         ndim = self.getdimension(I)
         if ndim in [3 + 1]:
             rzm[:, :, :, 1:] = I[:, :, :, 0:-1]
@@ -472,12 +470,14 @@ class FD_np(FD):
         """
         return I.ndim
 
-    def create_zero_array(self, sz):
+    def create_zero_array(self, sz, like=None):
         """
         Creates a zero array
         :param sz: size of the zero array, e.g., [3,4,2]
         :return: the zero array
         """
+        if like is not None:
+            return np.zeros_like(like)
         return np.zeros(sz)
 
     def get_size_of_array(self, A):
@@ -510,12 +510,12 @@ class FD_torch(FD):
         """
         return I.dim()
 
-    def create_zero_array(self, sz):
+    def create_zero_array(self, sz, like=None):
         """
-        Creats a zero array
-        :param sz: size of the array, e.g., [3,4,2]
-        :return: the zero array
+        Creates a zero tensor matching device and dtype of `like` when provided.
         """
+        if like is not None:
+            return torch.zeros(sz, dtype=like.dtype, device=like.device)
         return MyTensor(sz).zero_()
 
     def get_size_of_array(self, A):

@@ -18,7 +18,10 @@ Johns Hopkins University
 import torch
 import torch.nn as nn
 import torch.utils.checkpoint as checkpoint
-from timm.models.layers import DropPath, trunc_normal_, to_3tuple, to_2tuple
+try:
+    from timm.layers import DropPath, trunc_normal_, to_3tuple, to_2tuple
+except ImportError:
+    from timm.models.layers import DropPath, trunc_normal_, to_3tuple, to_2tuple
 from torch.distributions.normal import Normal
 import torch.nn.functional as nnf
 import numpy as np
@@ -99,7 +102,7 @@ class WindowAttention(nn.Module):
         # get pair-wise relative position index for each token inside the window
         coords_h = torch.arange(self.window_size[0])
         coords_w = torch.arange(self.window_size[1])
-        coords = torch.stack(torch.meshgrid([coords_h, coords_w]))  # 2, Wh, Ww
+        coords = torch.stack(torch.meshgrid([coords_h, coords_w], indexing='ij'))  # 2, Wh, Ww
         coords_flatten = torch.flatten(coords, 1)  # 2, Wh*Ww
         self.rpe = rpe
         if self.rpe:
@@ -185,7 +188,7 @@ class SwinTransformerBlock(nn.Module):
         self.norm1 = norm_layer(dim)
         self.attn = WindowAttention(
             dim, window_size=self.window_size, num_heads=num_heads,
-            qkv_bias=qkv_bias, qk_scale=qk_scale, attn_drop=attn_drop, proj_drop=drop)
+            qkv_bias=qkv_bias, qk_scale=qk_scale, rpe=rpe, attn_drop=attn_drop, proj_drop=drop)
 
         self.drop_path = DropPath(drop_path) if drop_path > 0. else nn.Identity()
         self.norm2 = norm_layer(dim)
@@ -205,10 +208,10 @@ class SwinTransformerBlock(nn.Module):
         x = self.norm1(x)
         x = x.view(B, H, W, C)
 
-        # pad feature maps to multiples of window size
+        # pad feature maps to multiples of window size: x has shape (B, H, W, C)
         pad_l = pad_t = 0
-        pad_r = (self.window_size[0] - H % self.window_size[0]) % self.window_size[0]
-        pad_b = (self.window_size[1] - W % self.window_size[1]) % self.window_size[1]
+        pad_b = (self.window_size[0] - H % self.window_size[0]) % self.window_size[0]
+        pad_r = (self.window_size[1] - W % self.window_size[1]) % self.window_size[1]
         x = nnf.pad(x, (0, 0, pad_l, pad_r, pad_t, pad_b))
         _, Hp, Wp, _ = x.shape
 
@@ -437,34 +440,34 @@ class PatchEmbed(nn.Module):
 class SinPositionalEncoding2D(nn.Module):
     def __init__(self, channels):
         """
-        :param channels: The last dimension of the tensor you want to apply pos emb to.
+        :param channels: The channel dimension of the tensor you want to apply pos emb to.
         """
         super(SinPositionalEncoding2D, self).__init__()
         channels = int(np.ceil(channels / 4) * 2)
         self.channels = channels
-        self.inv_freq = 1.0 / (10000 ** (torch.arange(0, channels, 2).float() / channels))
+        inv_freq = 1.0 / (10000 ** (torch.arange(0, channels, 2).float() / channels))
+        self.register_buffer("inv_freq", inv_freq)
 
     def forward(self, tensor):
         """
-        :param tensor: A 4d tensor of size (batch_size, x, y, ch)
-        :return: Positional Encoding Matrix of size (batch_size, x, y, ch)
+        :param tensor: A 4d tensor of size (batch_size, ch, h, w)
+        :return: Positional Encoding Matrix of size (batch_size, ch, h, w)
         """
         tensor = tensor.permute(0, 2, 3, 1)
         if len(tensor.shape) != 4:
             raise RuntimeError("The input tensor has to be 4d!")
         batch_size, x, y, orig_ch = tensor.shape
-        pos_x = torch.arange(x, device=tensor.device).type(self.inv_freq.type())
-        pos_y = torch.arange(y, device=tensor.device).type(self.inv_freq.type())
-        sin_inp_x = torch.einsum("i,j->ij", pos_x, self.inv_freq)
-        sin_inp_y = torch.einsum("i,j->ij", pos_y, self.inv_freq)
+        inv_freq = self.inv_freq.to(device=tensor.device, dtype=tensor.dtype)
+        pos_x = torch.arange(x, device=tensor.device, dtype=tensor.dtype)
+        pos_y = torch.arange(y, device=tensor.device, dtype=tensor.dtype)
+        sin_inp_x = torch.einsum("i,j->ij", pos_x, inv_freq)
+        sin_inp_y = torch.einsum("i,j->ij", pos_y, inv_freq)
         emb_x = torch.cat((sin_inp_x.sin(), sin_inp_x.cos()), dim=-1).unsqueeze(1)
         emb_y = torch.cat((sin_inp_y.sin(), sin_inp_y.cos()), dim=-1)
-        emb = torch.zeros((x, y, self.channels * 2), device=tensor.device).type(
-            tensor.type()
-        )
+        emb = torch.zeros((x, y, self.channels * 2), device=tensor.device, dtype=tensor.dtype)
         emb[:, :, : self.channels] = emb_x
         emb[:, :, self.channels : 2 * self.channels] = emb_y
-        emb[None, :, :, :orig_ch].repeat(batch_size, 1, 1, 1)
+        emb = emb[None, :, :, :orig_ch].repeat(batch_size, 1, 1, 1)
         return emb.permute(0, 3, 1, 2)
 
 class SwinTransformer(nn.Module):
@@ -539,8 +542,7 @@ class SwinTransformer(nn.Module):
                 torch.zeros(1, embed_dim, patches_resolution[0], patches_resolution[1]))
             trunc_normal_(self.absolute_pos_embed, std=.02)
         elif self.spe:
-            self.pos_embd = SinPositionalEncoding2D(embed_dim).cuda()
-            #self.pos_embd = SinusoidalPositionEmbedding().cuda()
+            self.pos_embd = SinPositionalEncoding2D(embed_dim)
         self.pos_drop = nn.Dropout(p=drop_rate)
 
         # stochastic depth
@@ -624,8 +626,10 @@ class SwinTransformer(nn.Module):
         Wh, Ww = x.size(2), x.size(3)
         if self.ape:
             # interpolate the position embedding to the corresponding size
-            absolute_pos_embed = nnf.interpolate(self.absolute_pos_embed, size=(Wh, Ww), mode='bicubic')
+            absolute_pos_embed = nnf.interpolate(self.absolute_pos_embed, size=(Wh, Ww), mode='bicubic', align_corners=False)
             x = (x + absolute_pos_embed).flatten(2).transpose(1, 2)  # B Wh*Ww C
+        elif self.spe:
+            x = (x + self.pos_embd(x)).flatten(2).transpose(1, 2)
         else:
             x = x.flatten(2).transpose(1, 2)
         x = self.pos_drop(x)
@@ -728,37 +732,56 @@ class SpatialTransformer(nn.Module):
 
         # create sampling grid
         vectors = [torch.arange(0, s) for s in size]
-        grids = torch.meshgrid(vectors)
+        grids = torch.meshgrid(vectors, indexing='ij')
         grid = torch.stack(grids)
         grid = torch.unsqueeze(grid, 0)
         grid = grid.type(torch.FloatTensor)
 
-        # registering the grid as a buffer cleanly moves it to the GPU, but it also
-        # adds it to the state dict. this is annoying since everything in the state dict
-        # is included when saving weights to disk, so the model files are way bigger
-        # than they need to be. so far, there does not appear to be an elegant solution.
-        # see: https://discuss.pytorch.org/t/how-to-register-buffer-without-polluting-state-dict
         self.register_buffer('grid', grid)
 
     def forward(self, src, flow):
-        # new locations
-        new_locs = self.grid + flow
-        shape = flow.shape[2:]
+        # Always compute coordinate grid & resampling in float32 to prevent BF16/FP16 sub-pixel quantization
+        with torch.amp.autocast(device_type=flow.device.type, enabled=False):
+            src_f = src.float()
+            flow_f = flow.float()
+            grid = self.grid.to(device=flow_f.device, dtype=torch.float32)
+            new_locs = grid + flow_f
+            shape = flow_f.shape[2:]
 
-        # need to normalize grid values to [-1, 1] for resampler
-        for i in range(len(shape)):
-            new_locs[:, i, ...] = 2 * (new_locs[:, i, ...] / (shape[i] - 1) - 0.5)
+            for i in range(len(shape)):
+                new_locs[:, i, ...] = 2 * (new_locs[:, i, ...] / (shape[i] - 1) - 0.5)
 
-        # move channels dim to last position
-        # also not sure why, but the channels need to be reversed
-        if len(shape) == 2:
-            new_locs = new_locs.permute(0, 2, 3, 1)
-            new_locs = new_locs[..., [1, 0]]
-        elif len(shape) == 3:
-            new_locs = new_locs.permute(0, 2, 3, 4, 1)
-            new_locs = new_locs[..., [2, 1, 0]]
+            if len(shape) == 2:
+                new_locs = new_locs.permute(0, 2, 3, 1)
+                new_locs = new_locs[..., [1, 0]]
+            elif len(shape) == 3:
+                new_locs = new_locs.permute(0, 2, 3, 4, 1)
+                new_locs = new_locs[..., [2, 1, 0]]
 
-        return nnf.grid_sample(src, new_locs, align_corners=True, mode=self.mode)
+            return nnf.grid_sample(src_f, new_locs, align_corners=True, mode=self.mode)
+
+class GaussianSmoothing2d(nn.Module):
+    """Fixed differentiable 2D Gaussian low-pass filter for displacement fields (suppresses speckle jitter)."""
+    def __init__(self, sigma: float = 2.0):
+        super().__init__()
+        self.sigma = float(sigma)
+        radius = max(1, int(round(2.5 * self.sigma)))
+        ksize = 2 * radius + 1
+        coords = torch.arange(ksize, dtype=torch.float32) - radius
+        g1d = torch.exp(-(coords ** 2) / (2.0 * self.sigma * self.sigma))
+        g1d = g1d / g1d.sum()
+        g2d = (g1d[:, None] * g1d[None, :]).unsqueeze(0).unsqueeze(0)  # [1, 1, K, K]
+        self.padding = radius
+        self.register_buffer("kernel", g2d)
+
+    def forward(self, flow: torch.Tensor) -> torch.Tensor:
+        with torch.amp.autocast(device_type=flow.device.type, enabled=False):
+            f = flow.float()
+            C = f.shape[1]
+            k = self.kernel.to(device=f.device, dtype=torch.float32).expand(C, 1, -1, -1)
+            f_pad = nnf.pad(f, (self.padding, self.padding, self.padding, self.padding), mode="replicate")
+            return nnf.conv2d(f_pad, k, groups=C)
+
 
 class TransMorph(nn.Module):
     def __init__(self, config):
@@ -771,6 +794,8 @@ class TransMorph(nn.Module):
         if_transskip = config.if_transskip
         self.if_transskip = if_transskip
         embed_dim = config.embed_dim
+        self.flow_smooth_sigma = float(getattr(config, "flow_smooth_sigma", 0.0))
+        self.flow_smoother = GaussianSmoothing2d(self.flow_smooth_sigma) if self.flow_smooth_sigma > 0 else None
         self.transformer = SwinTransformer(patch_size=config.patch_size,
                                            in_chans=config.in_chans,
                                            embed_dim=config.embed_dim,
@@ -831,6 +856,8 @@ class TransMorph(nn.Module):
         x = self.up3(x, f4)
         x = self.up4(x, f5)
         flow = self.reg_head(x)
+        if self.flow_smoother is not None:
+            flow = self.flow_smoother(flow)
         out = self.spatial_trans(source, flow)
         return out, flow
 

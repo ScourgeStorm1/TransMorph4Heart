@@ -1,20 +1,29 @@
-# 数据集
+# Datasets
 data/
-
 !RaFD/TransMorph2D/data
-!RaFD/TransMorph2D/data**
+!RaFD/TransMorph2D/data/**
 
-
-
-# 模型权重
+# Experiment outputs & checkpoints
 *.pt
 *.pth
+*.pth.tar
 *.ckpt
+experiments/
+Quantitative_Results*/
+paper_benchmark/_tmp_ckpt/
+RaFD/TransMorph2D/paper_benchmark/_tmp_ckpt/
+paper_benchmark/results_registry/
+RaFD/TransMorph2D/paper_benchmark/results_registry/
+colab_package/
+*.npz
+*.zip
 
-# 日志
+# Logs
 logs/
 *.log
 
-# Python缓存
+# Python & Jupyter caches
 __pycache__/
 *.pyc
+.ipynb_checkpoints/
+.pytest_cache/
