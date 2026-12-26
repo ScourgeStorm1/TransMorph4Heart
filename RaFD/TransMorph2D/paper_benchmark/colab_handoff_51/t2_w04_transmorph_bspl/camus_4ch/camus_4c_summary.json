@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "mode": "baseline/TransMorphBSpl2D",
+    "checkpoint": "/content/tm4heart/_tmp_ckpt/t2_w04_transmorph_bspl/checkpoints/best_dice.pth.tar"
+  },
+  "test_manifest": "/content/tm4heart/data/CAMUS_test/camus_4ch_disjoint_ed_es.jsonl",
+  "num_pairs": 200,
+  "num_patients": 100,
+  "overall": {
+    "dice_4c_before": {
+      "mean": 0.7226738603638048,
+      "std": 0.0652394674880797
+    },
+    "dice_4c_after": {
+      "mean": 0.8611427088130797,
+      "std": 0.051566144197715616
+    },
+    "dice_lv_before": {
+      "mean": 0.7588177320886991,
+      "std": 0.07383060319653734
+    },
+    "dice_lv_after": {
+      "mean": 0.9008421131186934,
+      "std": 0.05537405914312942
+    },
+    "dice_myo_before": {
+      "mean": 0.629814607007918,
+      "std": 0.08563554224033106
+    },
+    "dice_myo_after": {
+      "mean": 0.8271449960594467,
+      "std": 0.055278930014793524
+    },
+    "dice_la_before": {
+      "mean": 0.7793892419947973,
+      "std": 0.09169600452960484
+    },
+    "dice_la_after": {
+      "mean": 0.8554410172610993,
+      "std": 0.08011870300477944
+    },
+    "dice_lv_myo_after": {
+      "mean": 0.8639935545890701,
+      "std": 0.05125079399109056
+    },
+    "hd95_mm_4c_after": {
+      "mean": 5.897847426041331,
+      "std": 2.377653635957096
+    },
+    "assd_mm_4c_after": {
+      "mean": 2.2647744317473273,
+      "std": 0.8562447560070535
+    },
+    "hd95_mm_la_after": {
+      "mean": 6.500505431041956,
+      "std": 3.3997479811238893
+    },
+    "assd_mm_la_after": {
+      "mean": 2.532062364179456,
+      "std": 1.283695011180288
+    },
+    "fold_ratio": {
+      "mean": 7.689350240980275e-08,
+      "std": 1.0847163370468892e-06
+    },
+    "fold_ratio_heart": {
+      "mean": 2.791113183775451e-07,
+      "std": 3.937349677288495e-06
+    },
+    "log_jac_std": {
+      "mean": 0.2501639547944069,
+      "std": 0.024132903663531106
+    }
+  }
+}

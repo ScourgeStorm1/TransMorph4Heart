@@ -1,0 +1,63 @@
+{
+  "spec": {
+    "exp_id": "t4_f0_optflow_dis",
+    "stage": "stageC",
+    "split": "fold_0",
+    "supervision": "classical",
+    "runner": "classical_baseline",
+    "model_family": "DIS Optical Flow",
+    "backbone": "classical",
+    "model_key": "optflow_dis",
+    "train_manifest": "/content/tm4heart/data/TED/TED_2D_5fold/fold_0/train_pairs.jsonl",
+    "val_manifest": "/content/tm4heart/data/TED/TED_2D_5fold/fold_0/val_pairs.jsonl",
+    "test_manifest": "/content/tm4heart/data/TED/TED_2D_5fold/fold_0/test_pairs.jsonl",
+    "cycles_manifest": "/content/tm4heart/data/TED/TED_2D_5fold/fold_0/test_cycles.jsonl",
+    "triplet_manifest": null,
+    "seed": 42,
+    "epochs": 0,
+    "batch_size": 16,
+    "lr": 0.0002,
+    "lr_schedule": "cosine",
+    "flow_smooth_sigma": 0.0,
+    "sim_loss": "ssim_lncc",
+    "reg_type": "bending",
+    "lambda_img": 1.0,
+    "lambda_dice": 0.0,
+    "lambda_reg": 1.0,
+    "lambda_ic": 0.1,
+    "lambda_jac": 10.0,
+    "train_sim_roi": "sector",
+    "roi_sim_alpha": 0.8,
+    "aug": false,
+    "balance_pair_types": false,
+    "val_interval": 2,
+    "max_fig": 2,
+    "keep_checkpoint": false,
+    "ckpt_select": "best_dice.pth.tar",
+    "run_clinical": true,
+    "extra_args": {},
+    "notes": "Table 4 5-Fold CV fold_0: DIS Optical Flow"
+  },
+  "effective_ckpt": "classical_baseline",
+  "ckpt_selection": "classical_baseline",
+  "params_m": 0.0,
+  "infer_ms_pair": 32.977,
+  "infer_ms_std": 51.038,
+  "train_sec": 0.0,
+  "eval_sec": 15.06,
+  "disk_after_gb": {
+    "content": 234.07,
+    "drive": 222.37
+  },
+  "prune": {
+    "ckpt_pruned": false,
+    "deleted_count": 0,
+    "freed_mb": 0.0,
+    "kept_checkpoint": null
+  },
+  "aux_completed": [
+    "clinical"
+  ],
+  "completed_at": "2026-12-26T07:01:11",
+  "execution_host": "google_colab"
+}

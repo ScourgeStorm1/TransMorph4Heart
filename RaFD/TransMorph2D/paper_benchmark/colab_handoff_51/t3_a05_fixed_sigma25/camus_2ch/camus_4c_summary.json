@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "mode": "proposed/SpeckleCycleDiff",
+    "checkpoint": "/content/tm4heart/_tmp_ckpt/t3_a05_fixed_sigma25/checkpoints/ep0020.pth.tar",
+    "model_kwargs": {
+      "backbone_key": "TransMorph-Small",
+      "use_corr_volume": true,
+      "use_multiscale_pyramid": true,
+      "use_dual_band_gate": false,
+      "use_speckle_descriptor": true,
+      "constant_gate_alpha": null,
+      "use_diffeomorphic_svf": true,
+      "svf_steps": 7,
+      "low_band_sigma": 1.0,
+      "fine_smooth_sigma": 1.25,
+      "high_pass_sigma": 0.0,
+      "orthogonal_high_band": false,
+      "max_fine_disp": 3.0,
+      "fixed_smooth_sigma": 2.5,
+      "half_res_only": false,
+      "use_conv_skip": true,
+      "use_trans_skip": true
+    }
+  },
+  "test_manifest": "/content/tm4heart/data/CAMUS_test/camus_2ch_ed_es.jsonl",
+  "num_pairs": 200,
+  "num_patients": 100,
+  "overall": {
+    "dice_4c_before": {
+      "mean": 0.7385091146688478,
+      "std": 0.06111976666709818
+    },
+    "dice_4c_after": {
+      "mean": 0.8657555268246293,
+      "std": 0.03888798152689931
+    },
+    "dice_lv_before": {
+      "mean": 0.7546024350455554,
+      "std": 0.07598462327552077
+    },
+    "dice_lv_after": {
+      "mean": 0.8958267059685329,
+      "std": 0.04822427038782776
+    },
+    "dice_myo_before": {
+      "mean": 0.6865179949245594,
+      "std": 0.08105496335541715
+    },
+    "dice_myo_after": {
+      "mean": 0.8408563218064878,
+      "std": 0.04611499701677952
+    },
+    "dice_la_before": {
+      "mean": 0.7744069140364289,
+      "std": 0.0955500499109915
+    },
+    "dice_la_after": {
+      "mean": 0.8605835526988668,
+      "std": 0.07333613310566468
+    },
+    "dice_lv_myo_after": {
+      "mean": 0.8683415138875102,
+      "std": 0.042703838187706074
+    },
+    "hd95_mm_4c_after": {
+      "mean": 5.785892153953487,
+      "std": 1.6591341571237126
+    },
+    "assd_mm_4c_after": {
+      "mean": 2.2367666510007425,
+      "std": 0.5923041756673033
+    },
+    "hd95_mm_la_after": {
+      "mean": 5.820406701998163,
+      "std": 2.720083870539373
+    },
+    "assd_mm_la_after": {
+      "mean": 2.273515065287503,
+      "std": 1.0961135025305657
+    },
+    "fold_ratio": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "fold_ratio_heart": {
+      "mean": 0.0,
+      "std": 0.0
+    },
+    "log_jac_std": {
+      "mean": 0.3198985853046179,
+      "std": 0.0524165972784742
+    }
+  }
+}

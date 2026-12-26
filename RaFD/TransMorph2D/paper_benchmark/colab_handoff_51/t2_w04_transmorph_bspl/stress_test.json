@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "mode": "baseline/TransMorphBSpl2D",
+    "checkpoint": "/content/tm4heart/_tmp_ckpt/t2_w04_transmorph_bspl/checkpoints/best_dice.pth.tar"
+  },
+  "test_manifest": "/content/tm4heart/data/TED/TED_2D_5fold/canonical/test_pairs.jsonl",
+  "seed": 2026,
+  "conditions": {
+    "speckle_0.00": {
+      "mode": "speckle",
+      "level": 0.0,
+      "n_cases": 64,
+      "dice_mean": 0.8848573004423446,
+      "dice_std": 0.07179448631897278,
+      "hd95_mm_mean": 4.5223409808586945,
+      "assd_mm_mean": 1.6319548376906774,
+      "fold_heart_pct": 0.0030608676752308384,
+      "ssim_clean_mean": 0.6940130181610584,
+      "lncc_clean_mean": 0.2153308701235801
+    },
+    "speckle_0.15": {
+      "mode": "speckle",
+      "level": 0.15,
+      "n_cases": 64,
+      "dice_mean": 0.8816581077595576,
+      "dice_std": 0.0743096512364981,
+      "hd95_mm_mean": 4.588870531630161,
+      "assd_mm_mean": 1.6772130960006986,
+      "fold_heart_pct": 0.0018948227079818025,
+      "ssim_clean_mean": 0.6839152537286282,
+      "lncc_clean_mean": 0.20828786096535623
+    },
+    "speckle_0.30": {
+      "mode": "speckle",
+      "level": 0.3,
+      "n_cases": 64,
+      "dice_mean": 0.8725180316480208,
+      "dice_std": 0.08213269536603517,
+      "hd95_mm_mean": 4.712021215596802,
+      "assd_mm_mean": 1.811172678764887,
+      "fold_heart_pct": 0.0014575559362128843,
+      "ssim_clean_mean": 0.6716282181441784,
+      "lncc_clean_mean": 0.2000751041341573
+    },
+    "speckle_0.45": {
+      "mode": "speckle",
+      "level": 0.45,
+      "n_cases": 64,
+      "dice_mean": 0.8603032932933573,
+      "dice_std": 0.09419374038182166,
+      "hd95_mm_mean": 4.922521719882534,
+      "assd_mm_mean": 1.9914782682258867,
+      "fold_heart_pct": 0.0,
+      "ssim_clean_mean": 0.662706590257585,
+      "lncc_clean_mean": 0.1943967891857028
+    },
+    "shadow_gain": {
+      "mode": "shadow_gain",
+      "level": 0.38,
+      "n_cases": 64,
+      "dice_mean": 0.8668794087265925,
+      "dice_std": 0.07705411387091123,
+      "hd95_mm_mean": 5.097451907823546,
+      "assd_mm_mean": 1.9073521253003478,
+      "fold_heart_pct": 0.0,
+      "ssim_clean_mean": 0.6892828149721026,
+      "lncc_clean_mean": 0.21195545862428844
+    }
+  }
+}

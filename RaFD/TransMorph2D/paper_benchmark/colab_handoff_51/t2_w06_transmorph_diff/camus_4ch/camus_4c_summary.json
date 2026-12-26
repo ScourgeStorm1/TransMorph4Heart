@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "mode": "diff/TransMorphDiff-Small",
+    "flow_smooth_sigma": 0.0,
+    "checkpoint": "/content/tm4heart/_tmp_ckpt/t2_w06_transmorph_diff/checkpoints/best_dice.pth.tar"
+  },
+  "test_manifest": "/content/tm4heart/data/CAMUS_test/camus_4ch_disjoint_ed_es.jsonl",
+  "num_pairs": 200,
+  "num_patients": 100,
+  "overall": {
+    "dice_4c_before": {
+      "mean": 0.7226738603638048,
+      "std": 0.0652394674880797
+    },
+    "dice_4c_after": {
+      "mean": 0.8442381163689225,
+      "std": 0.053193975644282285
+    },
+    "dice_lv_before": {
+      "mean": 0.7588177320886991,
+      "std": 0.07383060319653734
+    },
+    "dice_lv_after": {
+      "mean": 0.8867809957678005,
+      "std": 0.056758516775623394
+    },
+    "dice_myo_before": {
+      "mean": 0.629814607007918,
+      "std": 0.08563554224033106
+    },
+    "dice_myo_after": {
+      "mean": 0.8140945487223104,
+      "std": 0.054607729668175196
+    },
+    "dice_la_before": {
+      "mean": 0.7793892419947973,
+      "std": 0.09169600452960484
+    },
+    "dice_la_after": {
+      "mean": 0.8318388046166567,
+      "std": 0.085507833163852
+    },
+    "dice_lv_myo_after": {
+      "mean": 0.8504377722450553,
+      "std": 0.05140248401566188
+    },
+    "hd95_mm_4c_after": {
+      "mean": 6.645588997404109,
+      "std": 2.4932481224897263
+    },
+    "assd_mm_4c_after": {
+      "mean": 2.5262901165479175,
+      "std": 0.8858014321194065
+    },
+    "hd95_mm_la_after": {
+      "mean": 7.332880838393656,
+      "std": 3.3503151096624437
+    },
+    "assd_mm_la_after": {
+      "mean": 2.9066401030716453,
+      "std": 1.3744229246103592
+    },
+    "fold_ratio": {
+      "mean": 7.92003073001979e-06,
+      "std": 1.4092923896267288e-05
+    },
+    "fold_ratio_heart": {
+      "mean": 1.0443133523949655e-05,
+      "std": 3.0616135306560735e-05
+    },
+    "log_jac_std": {
+      "mean": 0.3304769265651703,
+      "std": 0.024606783929145126
+    }
+  }
+}

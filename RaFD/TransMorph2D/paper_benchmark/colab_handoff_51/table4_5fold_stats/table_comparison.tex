@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\caption{Quantitative 2D echocardiography registration performance on TED 4CH. Best values in \textbf{bold}. Significance vs.\ reference (SpeckleCycleDiff v3 (Ours)) by patient-level two-sided Wilcoxon signed-rank test with Holm--Bonferroni correction: $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccccc}
+\toprule
+Method & Dice $\uparrow$ & LV $\uparrow$ & Myo $\uparrow$ & ED$\rightarrow$ES $\uparrow$ & ES$\rightarrow$ED $\uparrow$ & HD95 (mm) $\downarrow$ & ASSD (mm) $\downarrow$ & SSIM $\uparrow$ & LNCC $\uparrow$ & Fold\%$_H$ $\downarrow$ & $\log|J|$ std $\downarrow$ & ICE$_H$ (px) $\downarrow$ \\
+\midrule
+Identity & 0.7603$^{***}$ & 0.8284 & 0.6923 & 0.6896 & 0.6896 & 7.81 & 3.64 & 0.6343 & 0.1785 & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} \\
+DIS Optical Flow & 0.8829 & 0.9183 & \textbf{0.8475} & 0.8277 & 0.8614 & 5.04 & 1.70 & 0.7278 & 0.2323 & 1.289 & 1.262 & 2.669 \\
+SITK DiffDemons & 0.8658$^{***}$ & 0.9048 & 0.8267 & 0.8178 & 0.8374 & 5.90 & 1.95 & 0.7827 & 0.2783 & \textbf{0.000} & 0.567 & 3.538 \\
+VoxelMorph-Diff-2D & 0.8308$^{***}$ & 0.8751 & 0.7864 & 0.7710 & 0.7732 & 6.55 & 2.56 & 0.6656 & 0.1931 & \textbf{0.000} & 0.110 & 0.125 \\
+TransMorphDiff-Small & 0.7889$^{***}$ & 0.8484 & 0.7295 & 0.7187 & 0.7201 & 7.29 & 3.09 & 0.7611 & 0.2642 & 0.005 & 0.358 & 0.477 \\
+LapIRN-2D & 0.8670$^{***}$ & 0.9060 & 0.8281 & 0.8188 & 0.8279 & 5.50 & 1.92 & 0.7554 & 0.2590 & 0.028 & 0.335 & 0.524 \\
+SpeckleCycleDiff v3 (Ours) & \textbf{0.8851} & \textbf{0.9234} & 0.8468 & \textbf{0.8578} & \textbf{0.8668} & \textbf{4.38} & \textbf{1.57} & \textbf{0.7876} & \textbf{0.2945} & 0.013 & 0.503 & 0.718 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
