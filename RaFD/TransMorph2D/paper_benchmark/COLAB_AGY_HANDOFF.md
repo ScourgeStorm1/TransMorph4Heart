@@ -1,9 +1,9 @@
 # Colab `agy` Agent Handoff — Full Offload (Stage A-rem + Stage B + Stage C)
 
 > **Audience**: Fresh `agy` CLI agent (or human operator) running inside a **Google Colab GPU runtime** (A100 / H100 / L4 strongly recommended; T4 supported with automatic fallback).
-> **Directive**: Local RTX 3080 has been freed. **Colab A100 now owns ALL remaining GPU experiments (50 total runs)**:
+> **Directive**: Local RTX 3080 has been freed. **Colab A100 now owns ALL remaining GPU experiments (51 total runs)**:
 > - **Priority 1 — Stage A-rem (4 runs)**: Remaining Table 2 Weakly-Supervised models (`t2_w04..w07`)
-> - **Priority 2 — Stage B (11 runs)**: Complete Table 3 Single-Factor Ablations (`t3_a01..a11`)
+> - **Priority 2 — Stage B (12 runs)**: Same-hardware A100 full reference (`t3_a00_full_ref`) + all 11 Table 3 Single-Factor Ablations (`t3_a01..a11`)
 > - **Priority 3 — Stage C (35 runs)**: Complete Table 4 Stratified 5-Fold Cross-Validation across all 98 TED patients (`t4_f0..f4`)
 >
 > **No zip re-upload needed!** `tm4heart_colab_bundle.zip` (~499 MB) already contains ALL 98 TED patients (`pair_pool/`, `sequences/`, `all_cycles.jsonl`, `canonical/train_triplets.jsonl`, `canonical/test_cycles.jsonl`, `fold_0..4/`) AND `CAMUS_test/` (`4CH` + `2CH`). See [`MASTER_PROTOCOL.md`](./MASTER_PROTOCOL.md) for the full scientific contract.
@@ -18,15 +18,15 @@ All results below are already verified and archived locally in `master_results.c
 - **Table 1 Pure Unsupervised (all complete)**: `t1_u00_identity`, `t1_u01_sitk_diff_demons`, `t1_u02_sitk_sym_demons`, `t1_u03_sitk_bspline`, `t1_u04_optflow_dis`, `t1_u05_optflow_farneback`, `t1_u06_voxelmorph`, `t1_u07_voxelmorph_diff`, `t1_u08_lapirn`, `t1_u09_transmorph_bspl`, `t1_u10_tm_smooth_unsup`, `t1_u10_transmorph_raw`, `t1_u11_tmdiff_small_unsup`, `t1_u11_transmorph_diff`, `t1_u12_proposed_unsup`, `s1_proposed_v3_unsup`
 - **Table 2 Weakly-Supervised (first 3 complete)**: `t2_w01_voxelmorph`, `t2_w02_voxelmorph_diff`, `t2_w03_lapirn`
 
-### Assigned to Colab A100 (50 Remaining Runs)
+### Assigned to Colab A100 (51 Remaining Runs)
 
 | Priority | Stage | Count | `exp_id` Set | Split & Eval Scope | Checkpoint Retention |
 |---|---|---:|---|---|---|
 | **Priority 1** | **Stage A-rem** (Table 2 remainder) | **4** | `t2_w04_transmorph_bspl`, `t2_w05_transmorph_small`, `t2_w06_transmorph_diff`, `t2_w07_proposed_v3_weak` | Canonical 68/14/16 (`best_dice.pth.tar`); **TED + Clinical + Stress + CAMUS 4CH & 2CH** | Prune `w04..w06`; **KEEP `t2_w07_proposed_v3_weak/checkpoints/best_dice.pth.tar` (~28 MB) on Drive!** |
-| **Priority 2** | **Stage B** (Table 3 Ablations) | **11** | `t3_a01_no_corr` .. `t3_a11_no_balance` | Canonical 68/14/16 (`ep0020.pth.tar`); **TED + Clinical + Stress + CAMUS 4CH & 2CH** | **Prune EVERY `.pth.tar`** immediately after all 4 evals |
+| **Priority 2** | **Stage B** (Table 3 Same-HW Ref + Ablations) | **12** | `t3_a00_full_ref` (same-hardware A100 ref) + `t3_a01_no_corr` .. `t3_a11_no_balance` | Canonical 68/14/16 (`ep0020.pth.tar`); **TED + Clinical + Stress + CAMUS 4CH & 2CH** | **Prune EVERY `.pth.tar`** immediately after all 4 evals |
 | **Priority 3** | **Stage C** (Table 4 5-Fold CV) | **35** | `t4_f{0..4}_{identity, optflow_dis, sitk_diff_demons, vmdiff_unsup, tmdiff_unsup, lapirn_unsup, proposed_v3_unsup}` | Stratified 5-Fold (`fold_0..4`, all 98 patients, `ep0020.pth.tar`); **TED + Clinical** | **Prune EVERY `.pth.tar`** immediately after TED + Clinical |
 
-*(Execution order flexibility: Run **Priority 1 → Priority 2 → Priority 3**; OR if you already started Stage C, finish the active run and sweep through all 50 — EVERY runner skips any `exp_id` that already has verified `summary.json` + `DONE.ok` on Google Drive!)*
+*(Execution order flexibility: Run **Priority 1 → Priority 2 → Priority 3**; OR if you already started Stage C, finish the active run and sweep through all 51 — EVERY runner skips any `exp_id` that already has verified `summary.json` + `DONE.ok` on Google Drive!)*
 
 ---
 
@@ -229,7 +229,8 @@ python3 -m pytest -q \
 
 ---
 
-### Priority 2: Stage B — All 11 Table 3 Single-Factor Ablations (`SpeckleCycleDiff v3`)
+### Priority 2: Stage B — Same-Hardware A100 Reference + All 11 Table 3 Single-Factor Ablations (`SpeckleCycleDiff v3`, 12 Runs)
+- **Why `t3_a00_full_ref` (Scientific Rigor — Eliminates Cross-Hardware Confound)**: Local `s1_proposed_v3_unsup` ran on RTX 3080; running one identical full-model reference **`t3_a00_full_ref`** on Colab A100 guarantees every Table 3 ablation $\Delta$ is measured strictly on identical A100 hardware AND directly yields a cross-hardware (RTX 3080 vs. A100) reproducibility check for the paper!
 - **Manifests**: Same canonical manifests as Priority 1 (`canonical/{train,val,test}_pairs.jsonl`, `canonical/test_cycles.jsonl`, `canonical/train_triplets.jsonl`, plus `CAMUS_test` 4CH & 2CH).
 - **Uniform Settings**: `runner="proposed"` (`python3 -m tm2d.proposed.trainer`), `lambda_dice=0.0`, `train_sim_roi="sector"`, `epochs=20`, `batch_size=16`, `lr=2e-4`, `seed=42`, `aug=True`, `ckpt_name="ep0020.pth.tar"`, `--max_fig 4 --no_save_gate_fig`, **ALL 4 auxiliary evals** (`clinical`, `stress`, `camus_4ch`, `camus_2ch`) BEFORE deleting EVERY `.pth.tar`!
 - **Base Flags** (applied unless overridden in the Delta column):
@@ -237,6 +238,7 @@ python3 -m pytest -q \
 
 | # | `exp_id` | Ablation Axis | Exact Delta vs. Full `SpeckleCycleDiff v3` (`run_suite.py`) |
 |---|---|---|---|
+| **0** | **`t3_a00_full_ref`** | **Same-HW Reference** | **NONE — 100% identical to full `s1_proposed_v3_unsup` (`run_suite.py` L345–364), prune `.pth.tar`** |
 | 1 | `t3_a01_no_corr` | Correspondence | `--no_use_corr_volume` |
 | 2 | `t3_a02_single_scale` | Multi-Scale | `--no_use_multiscale_pyramid` |
 | 3 | `t3_a03_no_svf` | Topology | `--no_use_diffeomorphic_svf` |
@@ -265,7 +267,7 @@ python3 -m pytest -q \
 | 6 | `t4_f{k}_lapirn_unsup` | LapIRN-2D | `deep_baseline` (`LapIRN2D`, `ssim_lncc`, `bending`, `lambda_reg=1.0`, `ic=0.1`, `jac=10.0`) | 5 |
 | 7 | `t4_f{k}_proposed_v3_unsup` | **SpeckleCycleDiff v3 (Ours)** | `proposed` (full v3 flags, `triplet_freq=1`, `triplet_batch_size=8`, `ep0020.pth.tar`) | 5 |
 
-*(Tip for `agy`: You can drive Stage A-rem + Stage B + Stage C with a thin Linux wrapper around `paper_benchmark/run_suite.py` by monkey-patching its top-level Windows constants `REPO_ROOT`, `PYTHON_EXE`, `CANONICAL_DATA_DIR`, `FIVEFOLD_DATA_DIR`, `CAMUS_DATA_DIR`, `REGISTRY_ROOT`, `TMP_CKPT_ROOT`, `assert_disk_safe`, `build_safe_env` — OR use [`paper_benchmark/colab_stageC_5fold.ipynb`](./colab_stageC_5fold.ipynb) Cell 4 directly for all 35 Stage C runs! Note that `run_suite.py` ALREADY has exact `ExperimentSpec` definitions for every single one of these 50 runs: `build_stageA_specs()` [last 4], `build_stageB_ablation_specs()` [all 11], and `build_stageC_5fold_specs()` [first 35]!)*
+*(Tip for `agy`: You can drive Stage A-rem + Stage B + Stage C with a thin Linux wrapper around `paper_benchmark/run_suite.py` by monkey-patching its top-level Windows constants `REPO_ROOT`, `PYTHON_EXE`, `CANONICAL_DATA_DIR`, `FIVEFOLD_DATA_DIR`, `CAMUS_DATA_DIR`, `REGISTRY_ROOT`, `TMP_CKPT_ROOT`, `assert_disk_safe`, `build_safe_env` — OR use [`paper_benchmark/colab_stageC_5fold.ipynb`](./colab_stageC_5fold.ipynb) Cell 4 directly for all 35 Stage C runs! Note that `run_suite.py` ALREADY has exact `ExperimentSpec` definitions for 50 of these 51 runs: `build_stageA_specs()` [last 4], `build_stageB_ablation_specs()` [all 11], `build_stageC_5fold_specs()` [first 35], plus `t3_a00_full_ref` which clones `s1_proposed_v3_unsup` with `exp_id="t3_a00_full_ref"`, `stage="stageB"`, `max_fig=4`, `keep_checkpoint=False`!)*
 
 ---
 
@@ -278,7 +280,7 @@ python3 -m pytest -q \
 | Workload Tier | Eligible `exp_id`s | Est. VRAM / Proc | Max Concurrent Procs (A100 40GB) | Fallback / Guard |
 |---|---|---:|---:|---|
 | **Light GPU Models** | `t2_w04..w06`, `t3_a09_no_trans`, `t4_f*_{vmdiff,tmdiff,lapirn}_unsup` | ~2.5–4.5 GB | **3–4 concurrent** (`~14–18 / 40 GB`) | L4 24GB: `2–3`; T4 16GB: `1–2` |
-| **Heavy `SpeckleCycleDiff v3`** | `t2_w07`, `t3_a01..a08`, `t3_a10..a11`, `t4_f*_proposed_v3_unsup` | ~9.5 GB | **3 concurrent** (`~28.5 / 40 GB`) | **Auto-drop to `2` if peak VRAM > 35 GB or OOM** (L4: `2`; T4: `1`) |
+| **Heavy `SpeckleCycleDiff v3`** | `t2_w07`, `t3_a00_full_ref`, `t3_a01..a08`, `t3_a10..a11`, `t4_f*_proposed_v3_unsup` | ~9.5 GB | **3 concurrent** (`~28.5 / 40 GB`) | **Auto-drop to `2` if peak VRAM > 35 GB or OOM** (L4: `2`; T4: `1`) |
 | **Classical CPU Runs** | `t4_f*_{identity, optflow_dis, sitk_diff_demons}` (15 runs) | ~0 GB (CPU) | **4–6 CPU workers IN PARALLEL with GPU training** | Set `CUDA_VISIBLE_DEVICES=""` for classical workers → **0 extra GPU minutes!** |
 
 ### 4.2 Per-Process Isolation & Synchronization Rules (MANDATORY)
@@ -286,7 +288,7 @@ python3 -m pytest -q \
 2. **Disjoint Working Directories**: Every concurrent worker process writes exclusively to its own `/content/tm4heart/_tmp_ckpt/<exp_id>/` and `/content/tm4heart/results_local/<exp_id>/` (zero shared temp files!).
 3. **Serialized Drive Sync & CSV/Zip Updates**: Copying finished `<exp_id>/` folders to `/content/drive/MyDrive/tm4heart_results/`, upserting `master_results_colab.csv`, and rebuilding `colab_all_remaining_results.zip` MUST be serialized in a **single parent coordinator process** (or guarded by `fcntl.flock` on `/content/tm4heart/.drive_sync.lock`) so concurrent completions NEVER race or corrupt CSV/zip files!
 4. **Clean Table 2 Latency Profiling**: `t2_w04..w07` report single-pair inference latency (`latency_ms_mean`) in Table 2; if training `t2_w04..w06` in parallel, run the quick 2-second latency micro-benchmark cleanly or note single-GPU vs. packed timing.
-5. **Immediate Idle-Shutdown Reminder**: As soon as the Section 6 checklist confirms **50/50 runs verified + Table 4 stats generated + `colab_all_remaining_results.zip` synced to Drive**, **immediately stop/disconnect the Colab runtime (or notify the user to disconnect right away)** so **ZERO A100 compute units** burn idle!
+5. **Immediate Idle-Shutdown Reminder**: As soon as the Section 6 checklist confirms **51/51 runs verified + Table 4 stats generated + `colab_all_remaining_results.zip` synced to Drive**, **immediately stop/disconnect the Colab runtime (or notify the user to disconnect right away)** so **ZERO A100 compute units** burn idle!
 
 ---
 
@@ -300,19 +302,19 @@ python3 -m pytest -q \
    - Copy `<exp_id>/` to `$RESULTS_DRIVE/<exp_id>/`, writing `summary.json` and `DONE.ok` **STRICTLY LAST** (crash-safe on Drive FUSE).
    - Upsert `$RESULTS_DRIVE/master_results_colab.csv` (matching exact `MASTER_CSV_FIELDS` schema in `run_suite.py`).
    - Rebuild **`$RESULTS_DRIVE/colab_all_remaining_results.zip`** locally on `/content` and atomically replace onto Drive after **EVERY single run** (containing all completed `<exp_id>/` folders + `master_results_colab.csv` + `table4_5fold_stats/` + the single archived `t2_w07_proposed_v3_weak/checkpoints/best_dice.pth.tar`, and **ZERO other `.pth*` files**!).
-   - *(Backward-compatible alias: if you ran `colab_stageC_5fold.ipynb` directly, it writes `colab_stageC_results.zip` in the same `$RESULTS_DRIVE/` folder; at the end pack ALL 50 runs into `colab_all_remaining_results.zip`!)*
+   - *(Backward-compatible alias: if you ran `colab_stageC_5fold.ipynb` directly, it writes `colab_stageC_results.zip` in the same `$RESULTS_DRIVE/` folder; at the end pack ALL 51 runs into `colab_all_remaining_results.zip`!)*
 4. **Optional Lightweight Git Backup** (only if git push credentials are configured in Colab): Push JSON/CSV summaries ONLY (NO `.pth*`, NO `.png`, NO `.npz`, NO `.zip`) to branch `results/colab-offload`.
 
 ---
 
 ## 6. Final Verification Checklist (Before Declaring Offload Complete)
 
-1. **Exact 50/50 Run Coverage**:
+1. **Exact 51/51 Run Coverage**:
    - **Stage A-rem (4/4)**: `t2_w04_transmorph_bspl`, `t2_w05_transmorph_small`, `t2_w06_transmorph_diff`, `t2_w07_proposed_v3_weak` — each with `summary.json`, `case_metrics.csv` (64 rows), `clinical_metrics.json` (16 patients), `stress_test.json`, `camus_4ch/camus_4c_summary.json` (200 pairs), `camus_2ch/camus_4c_summary.json` (200 pairs), `figures/` (`>= 8` PNGs), `train_logs/`, `DONE.ok`, PLUS `t2_w07_proposed_v3_weak/checkpoints/best_dice.pth.tar` (~28 MB) verified loadable!
-   - **Stage B (11/11)**: `t3_a01_no_corr` .. `t3_a11_no_balance` — each with `summary.json`, `case_metrics.csv` (64 rows), `clinical_metrics.json`, `stress_test.json`, `camus_4ch/`, `camus_2ch/`, `figures/` (`>= 4` PNGs), `train_logs/`, `DONE.ok`.
+   - **Stage B (12/12)**: `t3_a00_full_ref` (same-HW A100 ref) + `t3_a01_no_corr` .. `t3_a11_no_balance` — each with `summary.json`, `case_metrics.csv` (64 rows), `clinical_metrics.json`, `stress_test.json`, `camus_4ch/`, `camus_2ch/`, `figures/` (`>= 4` PNGs), `train_logs/`, `DONE.ok`.
    - **Stage C (35/35)**: `t4_f{0..4}_{identity, optflow_dis, sitk_diff_demons, vmdiff_unsup, tmdiff_unsup, lapirn_unsup, proposed_v3_unsup}` — each with `summary.json`, `case_metrics.csv` (392 total pairs across 5 folds = 98 unique patients), `clinical_metrics.json` (98 total patients), `figures/` (`>= 2` PNGs), `DONE.ok`.
 2. **Zero NaNs & Zero Stray Checkpoints**:
-   - Confirm 0 NaN/Inf values in all primary metrics across all 50 runs.
+   - Confirm 0 NaN/Inf values in all primary metrics across all 51 runs.
    - Confirm the **ONLY** `.pth*` file anywhere in `$RESULTS_DRIVE/` or `colab_all_remaining_results.zip` is `t2_w07_proposed_v3_weak/checkpoints/best_dice.pth.tar`, and `/content/tm4heart/_tmp_ckpt/` has 0 `.pth*` files.
 3. **Run 98-Patient Table 4 Statistical Aggregation & Final Zip**:
    ```bash
@@ -333,4 +335,4 @@ python3 -m pytest -q \
        "LapIRN-2D=$R/t4_f0_lapirn_unsup,$R/t4_f1_lapirn_unsup,$R/t4_f2_lapirn_unsup,$R/t4_f3_lapirn_unsup,$R/t4_f4_lapirn_unsup" \
        "SpeckleCycleDiff v3 (Ours)=$R/t4_f0_proposed_v3_unsup,$R/t4_f1_proposed_v3_unsup,$R/t4_f2_proposed_v3_unsup,$R/t4_f3_proposed_v3_unsup,$R/t4_f4_proposed_v3_unsup"
    ```
-   Print `$R/table4_5fold_stats/table_comparison.md` and confirm `$R/colab_all_remaining_results.zip` includes all 50 runs + `master_results_colab.csv` + `table4_5fold_stats/` + `t2_w07_proposed_v3_weak/checkpoints/best_dice.pth.tar`!
+   Print `$R/table4_5fold_stats/table_comparison.md` and confirm `$R/colab_all_remaining_results.zip` includes all 51 runs + `master_results_colab.csv` + `table4_5fold_stats/` + `t2_w07_proposed_v3_weak/checkpoints/best_dice.pth.tar`!
