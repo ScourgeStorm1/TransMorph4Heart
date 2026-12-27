@@ -609,6 +609,8 @@ class SpeckleCycleDiff(nn.Module):
         orthogonal_high_band: bool = False,
         max_fine_disp: float = 3.0,
         fixed_smooth_sigma: float = 0.0,
+        post_smooth_disp: bool = True,
+        compute_fallback_descriptor: bool = False,
         half_res_only: bool = False,
         use_conv_skip: bool = True,
         use_trans_skip: bool = True,
@@ -641,6 +643,8 @@ class SpeckleCycleDiff(nn.Module):
         self.orthogonal_high_band = bool(orthogonal_high_band)
         self.max_fine_disp = float(max_fine_disp)
         self.fixed_smooth_sigma = float(fixed_smooth_sigma)
+        self.post_smooth_disp = bool(post_smooth_disp)
+        self.compute_fallback_descriptor = bool(compute_fallback_descriptor)
         self.half_res_only = bool(half_res_only)
 
         # Compact channel pyramid scaled cleanly for Small vs Tiny backbones
@@ -899,9 +903,13 @@ class SpeckleCycleDiff(nn.Module):
                 v_high = v0_eff
             with torch.amp.autocast(device_type=dev_type, enabled=False):
                 gate_map = torch.ones((f0.size(0), 1, H0, W0), device=f0.device, dtype=torch.float32)
-                sp = self.fallback_descriptor(m0_w, f0)
-                speckle_coh = sp["coh_mean"]
-                speckle_cv = sp["cv_mean"]
+                if self.compute_fallback_descriptor and self.fallback_descriptor is not None:
+                    sp = self.fallback_descriptor(m0_w, f0)
+                    speckle_coh = sp["coh_mean"]
+                    speckle_cv = sp["cv_mean"]
+                else:
+                    speckle_coh = None
+                    speckle_cv = None
 
         with torch.amp.autocast(device_type=dev_type, enabled=False):
             if self.fixed_smoother is not None:
@@ -909,13 +917,13 @@ class SpeckleCycleDiff(nn.Module):
 
             if self.half_res_only and not self.use_dual_band_gate:
                 disp_px = phi_1_up0
-                if self.fixed_smoother is not None:
+                if self.fixed_smoother is not None and self.post_smooth_disp:
                     disp_px = self.fixed_smoother(disp_px)
                 disp_inv_px = upsample_pixel_flow(phi_1_inv, (H0, W0)) if (return_inverse and phi_1_inv is not None) else None
             else:
                 dphi_0 = self._integrate(v0_eff)
                 disp_px = compose_flows(phi_1_up0, dphi_0)
-                if self.fixed_smoother is not None:
+                if self.fixed_smoother is not None and self.post_smooth_disp:
                     disp_px = self.fixed_smoother(disp_px)
                 if return_inverse and phi_1_inv is not None:
                     dphi_0_inv = self._integrate(-v0_eff)
@@ -997,9 +1005,13 @@ class SpeckleCycleDiff(nn.Module):
                 v_low = vel
                 v_high = torch.zeros_like(vel)
                 gate_map = torch.ones((m0.size(0), 1, H, W), device=m0.device, dtype=torch.float32)
-                sp = self.fallback_descriptor(m0, f0)
-                speckle_coh = sp["coh_mean"]
-                speckle_cv = sp["cv_mean"]
+                if self.compute_fallback_descriptor and self.fallback_descriptor is not None:
+                    sp = self.fallback_descriptor(m0, f0)
+                    speckle_coh = sp["coh_mean"]
+                    speckle_cv = sp["cv_mean"]
+                else:
+                    speckle_coh = None
+                    speckle_cv = None
 
         with torch.amp.autocast(device_type=m0.device.type, enabled=False):
             if self.fixed_smoother is not None:
@@ -1102,15 +1114,10 @@ class ProposedRegistrationAdapter(RegistrationAdapter):
             reg_nearest=reg_nearest,
         )
         self.return_inverse = bool(return_inverse)
+        self.last_disp_inv_px: Optional[torch.Tensor] = None
 
-    def forward(self, moving: torch.Tensor, fixed: torch.Tensor) -> RegistrationOutput:
-        out = self.model(
-            moving,
-            fixed,
-            return_inverse=self.return_inverse,
-            return_coarse_warped=False,
-            return_pyramid=False,
-        )
+    def _pack_output(self, out: Dict[str, Any]) -> RegistrationOutput:
+        self.last_disp_inv_px = out.get("disp_inv_px")
         return RegistrationOutput(
             warped=out["warped"],
             warp_field=out["disp_px"],
@@ -1127,17 +1134,43 @@ class ProposedRegistrationAdapter(RegistrationAdapter):
             },
         )
 
+    def forward(self, moving: torch.Tensor, fixed: torch.Tensor) -> RegistrationOutput:
+        out = self.model(
+            moving,
+            fixed,
+            return_inverse=self.return_inverse,
+            return_coarse_warped=False,
+            return_pyramid=False,
+        )
+        return self._pack_output(out)
+
+    def forward_with_inverse(self, moving: torch.Tensor, fixed: torch.Tensor) -> RegistrationOutput:
+        """Run forward pass guaranteeing FP32 analytical inverse `disp_inv_px` and `last_disp_inv_px`."""
+        out = self.model(
+            moving,
+            fixed,
+            return_inverse=True,
+            return_coarse_warped=False,
+            return_pyramid=False,
+        )
+        return self._pack_output(out)
+
 
 def build_proposed_adapter(
     img_size: Tuple[int, int] = (256, 256),
     device: Optional[torch.device] = None,
     return_inverse: bool = False,
+    post_smooth_disp: bool = True,
     **model_kwargs: Any,
 ) -> ProposedRegistrationAdapter:
     """Factory creating `SpeckleCycleDiff` + FP32 warpers wrapped in `ProposedRegistrationAdapter`."""
     if device is None:
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    model = SpeckleCycleDiff(img_size=tuple(img_size), **model_kwargs).to(device)
+    model = SpeckleCycleDiff(
+        img_size=tuple(img_size),
+        post_smooth_disp=post_smooth_disp,
+        **model_kwargs,
+    ).to(device)
     reg_bilinear = SpatialTransformer2d(tuple(img_size), mode="bilinear", padding_mode="border").to(device)
     reg_nearest = SpatialTransformer2d(tuple(img_size), mode="nearest", padding_mode="border").to(device)
     return ProposedRegistrationAdapter(model, reg_bilinear, reg_nearest, return_inverse=return_inverse)

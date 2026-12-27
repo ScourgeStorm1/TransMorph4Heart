@@ -126,6 +126,32 @@ def jacobian_determinant_2d(disp_px: torch.Tensor) -> torch.Tensor:
     return (1.0 + du_dh) * (1.0 + dv_dw) - du_dw * dv_dh
 
 
+def jacobian_determinant_4dir_2d(disp_px: torch.Tensor) -> torch.Tensor:
+    """
+    4-direction discrete Jacobian determinant (2D analog of Liu et al., IJCV 2024) on interior grid [1:-1, 1:-1].
+    Computes all 4 corner finite-difference stencils {(++), (+-), (-+), (--)} -> tensor [B, 4, H-2, W-2].
+    A pixel is topologically folded if ANY of the 4 corner determinants <= 0.
+    """
+    u = disp_px[:, 0].float()
+    v = disp_px[:, 1].float()
+
+    du_dh_p = u[:, 2:, 1:-1] - u[:, 1:-1, 1:-1]
+    du_dh_m = u[:, 1:-1, 1:-1] - u[:, :-2, 1:-1]
+    du_dw_p = u[:, 1:-1, 2:] - u[:, 1:-1, 1:-1]
+    du_dw_m = u[:, 1:-1, 1:-1] - u[:, 1:-1, :-2]
+
+    dv_dh_p = v[:, 2:, 1:-1] - v[:, 1:-1, 1:-1]
+    dv_dh_m = v[:, 1:-1, 1:-1] - v[:, :-2, 1:-1]
+    dv_dw_p = v[:, 1:-1, 2:] - v[:, 1:-1, 1:-1]
+    dv_dw_m = v[:, 1:-1, 1:-1] - v[:, 1:-1, :-2]
+
+    j_pp = (1.0 + du_dh_p) * (1.0 + dv_dw_p) - du_dw_p * dv_dh_p
+    j_pm = (1.0 + du_dh_p) * (1.0 + dv_dw_m) - du_dw_m * dv_dh_p
+    j_mp = (1.0 + du_dh_m) * (1.0 + dv_dw_p) - du_dw_p * dv_dh_m
+    j_mm = (1.0 + du_dh_m) * (1.0 + dv_dw_m) - du_dw_m * dv_dh_m
+    return torch.stack([j_pp, j_pm, j_mp, j_mm], dim=1)
+
+
 def jacobian_stats(disp_px: torch.Tensor, roi_mask: Optional[torch.Tensor] = None) -> Dict[str, float]:
     jac = jacobian_determinant_2d(disp_px)
     fold_ratio = float((jac <= 0).float().mean().item())
@@ -139,9 +165,22 @@ def jacobian_stats(disp_px: torch.Tensor, roi_mask: Optional[torch.Tensor] = Non
         if m.sum().item() > 0:
             fold_ratio_heart = float((((jac <= 0).float() * m).sum() / m.sum()).item())
 
+    fold_ratio_4dir = float("nan")
+    fold_ratio_heart_4dir = float("nan")
+    if disp_px.shape[2] >= 3 and disp_px.shape[3] >= 3:
+        jac4 = jacobian_determinant_4dir_2d(disp_px)
+        folded4 = (jac4 <= 0).any(dim=1).float()
+        fold_ratio_4dir = float(folded4.mean().item())
+        if roi_mask is not None:
+            m4 = (roi_mask[:, 0, 1:-1, 1:-1] > 0.5).float()
+            if m4.sum().item() > 0:
+                fold_ratio_heart_4dir = float(((folded4 * m4).sum() / m4.sum()).item())
+
     return {
         "fold_ratio": fold_ratio,
         "fold_ratio_heart": fold_ratio_heart,
+        "fold_ratio_4dir": fold_ratio_4dir,
+        "fold_ratio_heart_4dir": fold_ratio_heart_4dir,
         "jac_mean": jac_mean,
         "jac_std": jac_std,
         "log_jac_std": log_jac_std,

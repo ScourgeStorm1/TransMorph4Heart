@@ -17,6 +17,7 @@ Key Guarantees:
 """
 
 import argparse
+import copy
 import glob
 import json
 import os
@@ -30,6 +31,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from natsort import natsorted
 import torch
+import torch.nn.functional as F
 from torch import optim
 from torch.utils.data import DataLoader
 
@@ -75,6 +77,7 @@ from tm2d.proposed.speckle_diff import (
     ProposedRegistrationAdapter,
     SpeckleCycleDiff,
     build_proposed_adapter,
+    compose_flows,
 )
 from tm2d.proposed.triplet_data import (
     CardiacTripletDataset,
@@ -142,6 +145,7 @@ class ProposedTrainConfig:
     orthogonal_high_band: bool = False
     max_fine_disp: float = 3.0
     fixed_smooth_sigma: float = 0.0
+    post_smooth_disp: bool = True
     half_res_only: bool = False
     use_conv_skip: bool = True
     use_trans_skip: bool = True
@@ -175,6 +179,8 @@ class ProposedTrainConfig:
     w_trans_svf_ic: float = 0.10
     w_trans_loop: float = 0.10
     detach_short: bool = True
+    triplet_mode: str = "transitive"  # "transitive" | "extra_pairs_only"
+    ema_teacher_decay: float = 0.0  # >0 (e.g. 0.99) enables EMA shadow teacher (Xiao 2026 comparison)
     triplet_freq: int = 1
     triplet_batch_size: int = 0  # 0 => max(batch_size // 2, 1)
     lambda_gate: float = 0.015
@@ -225,6 +231,7 @@ class ProposedTrainConfig:
             "orthogonal_high_band": self.orthogonal_high_band,
             "max_fine_disp": self.max_fine_disp,
             "fixed_smooth_sigma": self.fixed_smooth_sigma,
+            "post_smooth_disp": self.post_smooth_disp,
             "half_res_only": self.half_res_only,
             "use_conv_skip": self.use_conv_skip,
             "use_trans_skip": self.use_trans_skip,
@@ -298,6 +305,20 @@ def _scale_aware_pyramid_reg(
     return reg
 
 
+@torch.no_grad()
+def _update_ema_model(
+    ema_model: torch.nn.Module,
+    student_model: torch.nn.Module,
+    decay: float,
+) -> None:
+    """Update frozen EMA teacher shadow weights: p_ema <- decay * p_ema + (1 - decay) * p_stu."""
+    d = float(decay)
+    for p_ema, p_stu in zip(ema_model.parameters(), student_model.parameters()):
+        p_ema.data.lerp_(p_stu.data.to(device=p_ema.device, dtype=p_ema.dtype), 1.0 - d)
+    for b_ema, b_stu in zip(ema_model.buffers(), student_model.buffers()):
+        b_ema.data.copy_(b_stu.data.to(device=b_ema.device, dtype=b_ema.dtype))
+
+
 def train_proposed_one_epoch(
     model: SpeckleCycleDiff,
     train_loader: DataLoader,
@@ -314,6 +335,7 @@ def train_proposed_one_epoch(
     triplet_loader: Optional[DataLoader] = None,
     triplet_iter=None,
     criterion_pyr: Optional[PyramidEchoSimLoss] = None,
+    ema_model: Optional[SpeckleCycleDiff] = None,
 ) -> Tuple[Dict[str, float], Any]:
     """
     One training epoch for SpeckleCycleDiff:
@@ -345,7 +367,14 @@ def train_proposed_one_epoch(
     )
     want_coarse = bool((not cfg.use_multiscale_pyramid) and cfg.use_dual_band_gate and cfg.lambda_coarse_sim > 0)
     want_svf_inv = bool(cfg.use_diffeomorphic_svf and cfg.lambda_svf_inv_sim > 0)
-    want_trans = bool(cfg.lambda_trans > 0 and criterion_trans is not None and triplet_loader is not None)
+    triplet_mode = str(getattr(cfg, "triplet_mode", "transitive")).lower()
+    if triplet_mode not in ("transitive", "extra_pairs_only"):
+        raise ValueError(f"Unsupported triplet_mode={triplet_mode!r}. Expected 'transitive' or 'extra_pairs_only'.")
+    want_trans = bool(
+        cfg.lambda_trans > 0
+        and triplet_loader is not None
+        and (triplet_mode == "extra_pairs_only" or criterion_trans is not None)
+    )
     triplet_freq = max(int(cfg.triplet_freq), 1)
 
     for idx, batch in enumerate(train_loader, start=1):
@@ -467,7 +496,13 @@ def train_proposed_one_epoch(
                 else torch.zeros((), device=device, dtype=torch.float32)
             )
 
-            if cfg.use_dual_band_gate and cfg.lambda_gate > 0 and criterion_gate is not None:
+            if (
+                cfg.use_dual_band_gate
+                and cfg.lambda_gate > 0
+                and criterion_gate is not None
+                and out_fwd.get("speckle_coh") is not None
+                and out_bwd.get("speckle_coh") is not None
+            ):
                 gate_reg = 0.5 * (
                     criterion_gate(out_fwd["gate_map"], out_fwd["speckle_coh"])
                     + criterion_gate(out_bwd["gate_map"], out_bwd["speckle_coh"])
@@ -525,57 +560,230 @@ def train_proposed_one_epoch(
                 t_batch = next(triplet_iter)
 
             img_a, img_b, img_c = [t.to(device, non_blocking=True).float() for t in t_batch[:3]]
-            with torch.amp.autocast("cuda", enabled=use_bf16, dtype=torch.bfloat16):
-                # Shared Siamese triplet encoding: encode A, B, C ONCE (2x faster!)
-                enc_a = model.encode_image(img_a)
-                enc_b = model.encode_image(img_b)
-                enc_c = model.encode_image(img_c)
-                out_ab = model.decode_pair(enc_a, enc_b, return_inverse=True, return_coarse_warped=False)
-                out_bc = model.decode_pair(enc_b, enc_c, return_inverse=True, return_coarse_warped=False)
-                out_ac = model.decode_pair(enc_a, enc_c, return_inverse=True, return_coarse_warped=False)
+            if triplet_mode == "extra_pairs_only":
+                # Matched video-frame & compute control: pairwise unsupervised image sim ONLY
+                # (ZERO flow distillation, ZERO composed-path warp, ZERO SVF cycle, ZERO 3-frame loop!)
+                with torch.amp.autocast("cuda", enabled=use_bf16, dtype=torch.bfloat16):
+                    enc_a = model.encode_image(img_a)
+                    enc_b = model.encode_image(img_b)
+                    enc_c = model.encode_image(img_c)
+                    out_ab = model.decode_pair(enc_a, enc_b, return_inverse=False, return_coarse_warped=False)
+                    out_bc = model.decode_pair(enc_b, enc_c, return_inverse=False, return_coarse_warped=False)
+                    out_ac = model.decode_pair(enc_a, enc_c, return_inverse=False, return_coarse_warped=False)
 
-            with torch.amp.autocast(device_type=device.type, enabled=False):
-                trans_loss, trans_stats = criterion_trans(
-                    img_a=img_a,
-                    img_c=img_c,
-                    disp_ab=out_ab["disp_px"],
-                    disp_bc=out_bc["disp_px"],
-                    disp_ac=out_ac["disp_px"],
-                    criterion_img=criterion_img,
-                    disp_ba_inv=out_ab.get("disp_inv_px"),
-                    disp_cb_inv=out_bc.get("disp_inv_px"),
-                    disp_ca_inv=out_ac.get("disp_inv_px"),
-                )
-                # Keep triplet flows smooth and fold-free too
-                t_reg = (
-                    (
-                        criterion_reg(out_ab["disp_px"])
-                        + criterion_reg(out_bc["disp_px"])
-                        + criterion_reg(out_ac["disp_px"])
+                with torch.amp.autocast(device_type=device.type, enabled=False):
+                    use_sec_t = (safe_roi == "sector") or (not is_unsupervised and "sector" in safe_roi)
+                    sim_ab = unsupervised_sector_sim_loss(
+                        out_ab["warped"], img_b, criterion_img,
+                        use_sector_mask=use_sec_t, sector_blend_alpha=cfg.roi_sim_alpha,
                     )
-                    / 3.0
-                    if cfg.lambda_reg > 0
-                    else torch.zeros((), device=device, dtype=torch.float32)
-                )
-                t_jac = (
-                    (
-                        criterion_jac(out_ab["disp_px"])
-                        + criterion_jac(out_bc["disp_px"])
-                        + criterion_jac(out_ac["disp_px"])
+                    sim_bc = unsupervised_sector_sim_loss(
+                        out_bc["warped"], img_c, criterion_img,
+                        use_sector_mask=use_sec_t, sector_blend_alpha=cfg.roi_sim_alpha,
                     )
-                    / 3.0
-                    if cfg.lambda_jac > 0
-                    else torch.zeros((), device=device, dtype=torch.float32)
+                    sim_ac = unsupervised_sector_sim_loss(
+                        out_ac["warped"], img_c, criterion_img,
+                        use_sector_mask=use_sec_t, sector_blend_alpha=cfg.roi_sim_alpha,
+                    )
+                    extra_pair_sim = (sim_ab + sim_bc + sim_ac) / 3.0
+                    t_reg = (
+                        (
+                            criterion_reg(out_ab["disp_px"])
+                            + criterion_reg(out_bc["disp_px"])
+                            + criterion_reg(out_ac["disp_px"])
+                        )
+                        / 3.0
+                        if cfg.lambda_reg > 0
+                        else torch.zeros((), device=device, dtype=torch.float32)
+                    )
+                    t_jac = (
+                        (
+                            criterion_jac(out_ab["disp_px"])
+                            + criterion_jac(out_bc["disp_px"])
+                            + criterion_jac(out_ac["disp_px"])
+                        )
+                        / 3.0
+                        if cfg.lambda_jac > 0
+                        else torch.zeros((), device=device, dtype=torch.float32)
+                    )
+                    weighted_extra_sim = float(cfg.w_trans_img) * extra_pair_sim
+                    triplet_loss = cfg.lambda_trans * (
+                        weighted_extra_sim + 0.25 * cfg.lambda_reg * t_reg + 0.25 * cfg.lambda_jac * t_jac
+                    )
+                    ep_val = float(extra_pair_sim.detach().item())
+                    trans_stats = {
+                        "trans_total": float(weighted_extra_sim.detach().item()),
+                        "trans_flow": 0.0,
+                        "trans_img": ep_val,
+                        "trans_svf_ic": 0.0,
+                        "trans_loop": 0.0,
+                    }
+                    out_ca = None
+            else:
+                use_svf_inv_t = bool(cfg.use_diffeomorphic_svf and getattr(model, "use_diffeomorphic_svf", True))
+                need_ca_rev = bool(
+                    (not use_svf_inv_t)
+                    and criterion_trans is not None
+                    and float(getattr(criterion_trans, "w_loop", 0.0)) > 0.0
                 )
-                triplet_loss = cfg.lambda_trans * (trans_loss + 0.25 * cfg.lambda_reg * t_reg + 0.25 * cfg.lambda_jac * t_jac)
+                with torch.amp.autocast("cuda", enabled=use_bf16, dtype=torch.bfloat16):
+                    # Shared Siamese triplet encoding: encode A, B, C ONCE (2x faster!)
+                    enc_a = model.encode_image(img_a)
+                    enc_b = model.encode_image(img_b)
+                    enc_c = model.encode_image(img_c)
+                    out_ab = model.decode_pair(enc_a, enc_b, return_inverse=use_svf_inv_t, return_coarse_warped=False)
+                    out_bc = model.decode_pair(enc_b, enc_c, return_inverse=use_svf_inv_t, return_coarse_warped=False)
+                    out_ac = model.decode_pair(enc_a, enc_c, return_inverse=use_svf_inv_t, return_coarse_warped=False)
+                    if use_svf_inv_t:
+                        out_ca = None
+                        disp_ba_inv = out_ab.get("disp_inv_px")
+                        disp_cb_inv = out_bc.get("disp_inv_px")
+                        disp_ca_inv = out_ac.get("disp_inv_px")
+                    else:
+                        # No-SVF: _integrate(-v) is NOT a valid inverse! Run real reverse C->A pass
+                        # for w_loop (matching factory.py's LapIRN triplet loop) and disable w_svf_cycle.
+                        out_ca = (
+                            model.decode_pair(enc_c, enc_a, return_inverse=False, return_coarse_warped=False)
+                            if need_ca_rev
+                            else None
+                        )
+                        disp_ba_inv = None
+                        disp_cb_inv = None
+                        disp_ca_inv = out_ca["disp_px"] if out_ca is not None else None
+
+                    if ema_model is not None:
+                        ema_model.eval()
+                        with torch.no_grad():
+                            t_enc_a = ema_model.encode_image(img_a)
+                            t_enc_b = ema_model.encode_image(img_b)
+                            t_enc_c = ema_model.encode_image(img_c)
+                            t_out_ab = ema_model.decode_pair(t_enc_a, t_enc_b, return_inverse=False, return_coarse_warped=False)
+                            t_out_bc = ema_model.decode_pair(t_enc_b, t_enc_c, return_inverse=False, return_coarse_warped=False)
+                    else:
+                        t_out_ab = None
+                        t_out_bc = None
+
+                with torch.amp.autocast(device_type=device.type, enabled=False):
+                    if ema_model is not None and t_out_ab is not None and t_out_bc is not None:
+                        # EMA-Teacher Flow Distillation (Xiao et al., ECCV 2026 comparison):
+                        # Frozen EMA teacher produces short-stride target phi_ABC^ema supervising student disp_ac,
+                        # while student (ab, bc, ac) receive identical image/SVF-IC/loop/reg/jac terms.
+                        u_ab_s = out_ab["disp_px"].float()
+                        u_bc_s = out_bc["disp_px"].float()
+                        u_ac_s = out_ac["disp_px"].float()
+                        sec_c = (img_c.abs() > 1e-6).float() if criterion_trans.use_sector_mask else None
+
+                        phi_abc_ema = compose_flows(t_out_ab["disp_px"].float(), t_out_bc["disp_px"].float()).detach()
+                        phi_abc_stu = compose_flows(u_ab_s, u_bc_s)
+
+                        if criterion_trans.w_flow > 0:
+                            flow_err = F.smooth_l1_loss(
+                                u_ac_s, phi_abc_ema, beta=criterion_trans.smooth_l1_beta, reduction="none"
+                            )
+                            loss_flow = criterion_trans._masked_mean(flow_err, sec_c)
+                        else:
+                            loss_flow = torch.zeros((), device=device, dtype=torch.float32)
+
+                        if criterion_trans.w_img > 0:
+                            warped_abc = warp_with_pixel_flow(
+                                img_a.float(), phi_abc_stu, mode="bilinear", padding_mode="border"
+                            )
+                            loss_img = unsupervised_sector_sim_loss(
+                                warped_abc, img_c.float(), criterion_img,
+                                use_sector_mask=criterion_trans.use_sector_mask,
+                            )
+                        else:
+                            loss_img = torch.zeros((), device=device, dtype=torch.float32)
+
+                        eff_w_svf = criterion_trans.w_svf_cycle if use_svf_inv_t else 0.0
+                        if eff_w_svf > 0:
+                            ic_terms = []
+                            if disp_ba_inv is not None:
+                                ic_terms.append(criterion_trans.svf_inverse_cycle_error(u_ab_s, disp_ba_inv.float()))
+                            if disp_cb_inv is not None:
+                                ic_terms.append(criterion_trans.svf_inverse_cycle_error(u_bc_s, disp_cb_inv.float()))
+                            if disp_ca_inv is not None:
+                                ic_terms.append(criterion_trans.svf_inverse_cycle_error(u_ac_s, disp_ca_inv.float()))
+                            loss_svf = (
+                                sum(ic_terms) / float(len(ic_terms))
+                                if ic_terms
+                                else torch.zeros((), device=device, dtype=torch.float32)
+                            )
+                        else:
+                            loss_svf = torch.zeros((), device=device, dtype=torch.float32)
+
+                        if criterion_trans.w_loop > 0 and disp_ca_inv is not None:
+                            loop_disp = compose_flows(phi_abc_stu, disp_ca_inv.float())
+                            sec_a = (img_a.abs() > 1e-6).float() if criterion_trans.use_sector_mask else None
+                            loss_loop = criterion_trans._masked_mean(loop_disp.abs(), sec_a)
+                        else:
+                            loss_loop = torch.zeros((), device=device, dtype=torch.float32)
+
+                        trans_loss = (
+                            criterion_trans.w_flow * loss_flow
+                            + criterion_trans.w_img * loss_img
+                            + eff_w_svf * loss_svf
+                            + criterion_trans.w_loop * loss_loop
+                        )
+                        trans_stats = {
+                            "trans_total": float(trans_loss.detach().item()),
+                            "trans_flow": float(loss_flow.detach().item()),
+                            "trans_img": float(loss_img.detach().item()),
+                            "trans_svf_ic": float(loss_svf.detach().item()),
+                            "trans_loop": float(loss_loop.detach().item()),
+                        }
+                    else:
+                        orig_w_svf = criterion_trans.w_svf_cycle
+                        if not use_svf_inv_t:
+                            criterion_trans.w_svf_cycle = 0.0
+                        try:
+                            trans_loss, trans_stats = criterion_trans(
+                                img_a=img_a,
+                                img_c=img_c,
+                                disp_ab=out_ab["disp_px"],
+                                disp_bc=out_bc["disp_px"],
+                                disp_ac=out_ac["disp_px"],
+                                criterion_img=criterion_img,
+                                disp_ba_inv=disp_ba_inv,
+                                disp_cb_inv=disp_cb_inv,
+                                disp_ca_inv=disp_ca_inv,
+                            )
+                        finally:
+                            criterion_trans.w_svf_cycle = orig_w_svf
+                    # Keep triplet flows smooth and fold-free too
+                    t_reg = (
+                        (
+                            criterion_reg(out_ab["disp_px"])
+                            + criterion_reg(out_bc["disp_px"])
+                            + criterion_reg(out_ac["disp_px"])
+                        )
+                        / 3.0
+                        if cfg.lambda_reg > 0
+                        else torch.zeros((), device=device, dtype=torch.float32)
+                    )
+                    t_jac = (
+                        (
+                            criterion_jac(out_ab["disp_px"])
+                            + criterion_jac(out_bc["disp_px"])
+                            + criterion_jac(out_ac["disp_px"])
+                        )
+                        / 3.0
+                        if cfg.lambda_jac > 0
+                        else torch.zeros((), device=device, dtype=torch.float32)
+                    )
+                    triplet_loss = cfg.lambda_trans * (
+                        trans_loss + 0.25 * cfg.lambda_reg * t_reg + 0.25 * cfg.lambda_jac * t_jac
+                    )
 
             total_loss_val += float(triplet_loss.detach().item())
             triplet_loss.backward()
-            del enc_a, enc_b, enc_c, out_ab, out_bc, out_ac, triplet_loss
+            del enc_a, enc_b, enc_c, out_ab, out_bc, out_ac, out_ca, triplet_loss
 
         if cfg.grad_clip > 0:
             torch.nn.utils.clip_grad_norm_(model.parameters(), cfg.grad_clip)
         optimizer.step()
+        if ema_model is not None and float(getattr(cfg, "ema_teacher_decay", 0.0)) > 0.0:
+            _update_ema_model(ema_model, model, float(cfg.ema_teacher_decay))
 
         bsz = moving.size(0)
         meters["loss"].update(total_loss_val, bsz)
@@ -637,7 +845,8 @@ def save_gate_map_figure(
     f_np = _np2d(fixed)
     w_np = _np2d(warped)
     gate_np = _np2d(out_aux["gate_map"])
-    coh_np = _np2d(out_aux["speckle_coh"])
+    coh_t = out_aux.get("speckle_coh")
+    coh_np = _np2d(coh_t) if coh_t is not None else np.zeros_like(gate_np)
     v_low = out_aux["v_low"][0].detach().cpu().float().numpy()
     v_high_eff = (out_aux["gate_map"][0] * out_aux["v_high"][0]).detach().cpu().float().numpy()
     mag_low = np.sqrt(v_low[0] ** 2 + v_low[1] ** 2 + 1e-8)
@@ -770,8 +979,23 @@ def train_proposed(cfg: ProposedTrainConfig) -> Dict[str, Any]:
         print(
             f"Model=SpeckleCycleDiff/{cfg.backbone_key} | dual_band={cfg.use_dual_band_gate} "
             f"svf={cfg.use_diffeomorphic_svf} desc={cfg.use_speckle_descriptor} "
-            f"sigma={cfg.fixed_smooth_sigma} | Params={n_params:,} ({n_params / 1e6:.3f}M)"
+            f"sigma={cfg.fixed_smooth_sigma} post_smooth={cfg.post_smooth_disp} "
+            f"triplet_mode={cfg.triplet_mode} ema={cfg.ema_teacher_decay} | "
+            f"Params={n_params:,} ({n_params / 1e6:.3f}M)"
         )
+
+        if str(cfg.triplet_mode).lower() not in ("transitive", "extra_pairs_only"):
+            raise ValueError(f"Unsupported triplet_mode={cfg.triplet_mode!r}. Expected 'transitive' or 'extra_pairs_only'.")
+        if not (0.0 <= float(cfg.ema_teacher_decay) < 1.0):
+            raise ValueError(f"ema_teacher_decay must be in [0.0, 1.0), got {cfg.ema_teacher_decay}.")
+
+        ema_model = None
+        if float(cfg.ema_teacher_decay) > 0.0:
+            ema_model = copy.deepcopy(adapter.model).to(device)
+            ema_model.eval()
+            for p_ema in ema_model.parameters():
+                p_ema.requires_grad_(False)
+            print(f"EMA teacher enabled (shadow model frozen, decay={cfg.ema_teacher_decay:.4f})")
 
         sampler = None
         if cfg.balance_pair_types:
@@ -830,7 +1054,7 @@ def train_proposed(cfg: ProposedTrainConfig) -> Dict[str, Any]:
             TransitiveCycleLoss(
                 w_flow=cfg.w_trans_flow,
                 w_img=cfg.w_trans_img,
-                w_svf_cycle=cfg.w_trans_svf_ic,
+                w_svf_cycle=(cfg.w_trans_svf_ic if cfg.use_diffeomorphic_svf else 0.0),
                 w_loop=cfg.w_trans_loop,
                 detach_short=cfg.detach_short,
                 use_sector_mask=True,
@@ -869,6 +1093,7 @@ def train_proposed(cfg: ProposedTrainConfig) -> Dict[str, Any]:
                 triplet_loader=triplet_loader,
                 triplet_iter=triplet_iter,
                 criterion_pyr=criterion_pyr,
+                ema_model=ema_model,
             )
             ep_sec = time.time() - t0
             print(
@@ -1160,6 +1385,7 @@ def evaluate_proposed(
                 "constant_gate_alpha": adapter.model.constant_gate_alpha,
                 "use_diffeomorphic_svf": adapter.model.use_diffeomorphic_svf,
                 "fixed_smooth_sigma": adapter.model.fixed_smooth_sigma,
+                "post_smooth_disp": adapter.model.post_smooth_disp,
             },
             "checkpoint": ckpt_path,
             "ckpt_selection": os.path.basename(ckpt_path) if ckpt_path else "in_memory",
@@ -1234,6 +1460,7 @@ def build_argparser() -> argparse.ArgumentParser:
     _add_bool_arg(p, "orthogonal_high_band", False, "Subtract low-pass component from v_high")
     p.add_argument("--max_fine_disp", type=float, default=3.0)
     p.add_argument("--fixed_smooth_sigma", type=float, default=0.0)
+    _add_bool_arg(p, "post_smooth_disp", True, "Post-smooth composed disp_px with fixed_smooth_sigma (False = vel-only exact Lie-group inverse)")
     _add_bool_arg(p, "half_res_only", False, "Half-res single-band ablation (when use_dual_band_gate=False)")
     _add_bool_arg(p, "use_conv_skip", True, "Use conv skip connections")
     _add_bool_arg(p, "use_trans_skip", True, "Use transformer skip connections")
@@ -1267,6 +1494,19 @@ def build_argparser() -> argparse.ArgumentParser:
     p.add_argument("--w_trans_svf_ic", type=float, default=0.10)
     p.add_argument("--w_trans_loop", type=float, default=0.10)
     _add_bool_arg(p, "detach_short", True, "Stop-grad short-pair teacher in flow transitivity")
+    p.add_argument(
+        "--triplet_mode",
+        type=str,
+        default="transitive",
+        choices=["transitive", "extra_pairs_only"],
+        help="Triplet training objective: 'transitive' (flow+img+loop) or 'extra_pairs_only' (matched frame budget control)",
+    )
+    p.add_argument(
+        "--ema_teacher_decay",
+        type=float,
+        default=0.0,
+        help="EMA shadow teacher decay in [0, 1) (e.g. 0.99 for Xiao 2026 head-to-head; 0.0 disables)",
+    )
     p.add_argument("--triplet_freq", type=int, default=1)
     p.add_argument("--triplet_batch_size", type=int, default=0)
     p.add_argument("--lambda_gate", type=float, default=0.015)
@@ -1356,6 +1596,7 @@ def main():
             orthogonal_high_band=args.orthogonal_high_band,
             max_fine_disp=args.max_fine_disp,
             fixed_smooth_sigma=args.fixed_smooth_sigma,
+            post_smooth_disp=args.post_smooth_disp,
             half_res_only=args.half_res_only,
             use_conv_skip=args.use_conv_skip,
             use_trans_skip=args.use_trans_skip,
@@ -1386,6 +1627,8 @@ def main():
             w_trans_svf_ic=args.w_trans_svf_ic,
             w_trans_loop=args.w_trans_loop,
             detach_short=args.detach_short,
+            triplet_mode=args.triplet_mode,
+            ema_teacher_decay=args.ema_teacher_decay,
             triplet_freq=args.triplet_freq,
             triplet_batch_size=args.triplet_batch_size,
             lambda_gate=args.lambda_gate,

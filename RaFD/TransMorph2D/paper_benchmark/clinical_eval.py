@@ -33,16 +33,17 @@ import torch
 from scipy import stats
 from scipy.ndimage import gaussian_filter
 
-# Force disk guard env vars onto F:\ (override Windows pre-set C:\Users\...\Temp!)
-for _k, _v in [
-    ("TEMP", r"F:\tmp"),
-    ("TMP", r"F:\tmp"),
-    ("PIP_CACHE_DIR", r"F:\pip_cache"),
-    ("TORCH_HOME", r"F:\torch_cache"),
-    ("MPLCONFIGDIR", r"F:\tmp\mpl"),
-]:
-    os.environ[_k] = _v
-    Path(_v).mkdir(parents=True, exist_ok=True)
+# Force disk guard env vars onto F:\ on Windows (override Windows pre-set C:\Users\...\Temp!)
+if os.name == "nt":
+    for _k, _v in [
+        ("TEMP", r"F:\tmp"),
+        ("TMP", r"F:\tmp"),
+        ("PIP_CACHE_DIR", r"F:\pip_cache"),
+        ("TORCH_HOME", r"F:\torch_cache"),
+        ("MPLCONFIGDIR", r"F:\tmp\mpl"),
+    ]:
+        os.environ[_k] = _v
+        Path(_v).mkdir(parents=True, exist_ok=True)
 
 REPO_2D = Path(__file__).resolve().parents[1]
 if str(REPO_2D) not in sys.path:
@@ -53,6 +54,9 @@ from tm2d.data import CAMUSInferDataset, extract_spacing_hw, meta_first
 from tm2d.io_utils import ensure_dir, resolve_checkpoint, write_json
 from tm2d.metrics import (
     get_heart_bg_masks,
+    inverse_consistency_error,
+    jacobian_determinant_2d,
+    jacobian_determinant_4dir_2d,
     jacobian_stats,
     local_ncc_metric,
     seg_metrics_multiclass,
@@ -396,10 +400,13 @@ def run_stats_comparison(
         "fold_ratio", "fold_ratio_heart", "log_jac_std", "ice_heart_px",
     ),
     is_5fold: bool = False,
+    drop_latency: bool = False,
 ) -> Dict[str, object]:
     """
     Compare multiple models against `ref_model` with patient-level (primary) and pair-level (secondary)
     Wilcoxon signed-rank tests + Holm-Bonferroni correction, and export JSON + Markdown + LaTeX tables.
+    Latency is set to NaN when `drop_latency=True` or when `run_meta.json` reports
+    `latency_profiled_isolated == False` (timings not measured in isolation are not comparable).
     """
     ensure_dir(str(out_dir))
     if ref_model not in model_dirs:
@@ -407,6 +414,7 @@ def run_stats_comparison(
 
     dfs: Dict[str, pd.DataFrame] = {}
     metas: Dict[str, Dict[str, object]] = {}
+    latency_dropped: Dict[str, str] = {}
     for mname, dirs in model_dirs.items():
         dfs[mname] = load_case_metrics_df(dirs, verify_disjoint_patients=is_5fold)
         sum_p = Path(dirs[0]) / "summary.json"
@@ -415,6 +423,17 @@ def run_stats_comparison(
                 metas[mname] = json.load(f)
         else:
             metas[mname] = {}
+        rm_p = Path(dirs[0]) / "run_meta.json"
+        isolated = True
+        if rm_p.exists():
+            try:
+                isolated = bool(json.loads(rm_p.read_text(encoding="utf-8")).get("latency_profiled_isolated", True))
+            except Exception:
+                isolated = True
+        if drop_latency or not isolated:
+            metas[mname] = dict(metas[mname])
+            metas[mname]["latency_ms_mean"] = float("nan")
+            latency_dropped[mname] = "drop_latency=True" if drop_latency else "latency_profiled_isolated=False"
 
     if is_5fold:
         for mname, df in dfs.items():
@@ -436,7 +455,7 @@ def run_stats_comparison(
             if mk in df.columns:
                 vals = df[mk].astype(float).dropna()
                 row[f"{mk}_mean"] = float(vals.mean()) if len(vals) else float("nan")
-                row[f"{mk}_std"] = float(vals.std(ddof=0)) if len(vals) else float("nan")
+                row[f"{mk}_std"] = float(vals.std(ddof=1)) if len(vals) > 1 else (0.0 if len(vals) == 1 else float("nan"))
         for pt in ("ed_to_es", "es_to_ed", "ed_to_mid", "mid_to_es"):
             sub = df[df["pair_type"] == pt]
             row[f"dice_{pt}"] = float(sub["dice_after"].mean()) if len(sub) else float("nan")
@@ -487,6 +506,7 @@ def run_stats_comparison(
     payload = {
         "ref_model": ref_model,
         "is_5fold": bool(is_5fold),
+        "latency_dropped": latency_dropped,
         "summary": summary_rows,
         "wilcoxon_tests": stat_tests,
     }
@@ -532,6 +552,8 @@ def _export_markdown_and_latex_tables(
     md_lines = [
         f"# Quantitative Registration Comparison (Reference: `{ref_model}`)",
         "",
+        "*Note: `Mean±SD` reports pair-level sample SD (`ddof=1`); `p_Holm` reports patient-level paired two-sided Wilcoxon signed-rank tests (`N_pat`) with Holm-Bonferroni correction.*",
+        "",
         "| Method | N_pat | Dice ↑ | LV ↑ | Myo ↑ | ED→ES ↑ | ES→ED ↑ | HD95 (mm) ↓ | ASSD (mm) ↓ | SSIM ↑ | LNCC ↑ | Fold%_H ↓ | logJacStd ↓ | ICE_H (px) ↓ | p_Holm (Dice, Pat) |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
@@ -570,7 +592,7 @@ def _export_markdown_and_latex_tables(
     tex = [
         r"\begin{table*}[t]",
         r"\centering",
-        r"\caption{Quantitative 2D echocardiography registration performance on TED 4CH. Best values in \textbf{bold}. Significance vs.\ reference (" + ref_model.replace("_", r"\_") + r") by patient-level two-sided Wilcoxon signed-rank test with Holm--Bonferroni correction: $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.}",
+        r"\caption{Quantitative 2D echocardiography registration performance on TED 4CH (pair-level mean $\pm$ sample SD, \texttt{ddof=1}). Best values in \textbf{bold}. Significance vs.\ reference (" + ref_model.replace("_", r"\_") + r") by patient-level two-sided Wilcoxon signed-rank test with Holm--Bonferroni correction: $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$.}",
         r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{lcccccccccccc}",
         r"\toprule",
@@ -620,6 +642,15 @@ def _export_markdown_and_latex_tables(
 # =========================================================
 # 3. Pluggable Model Loader (Identity / tm2d / Baselines / Proposed)
 # =========================================================
+def _extract_disp_inv(out: object, adapter: object = None) -> Optional[torch.Tensor]:
+    inv = getattr(out, "disp_inv_px", None)
+    if inv is None and hasattr(out, "aux") and isinstance(getattr(out, "aux"), dict):
+        inv = out.aux.get("disp_inv_px")
+    if inv is None and adapter is not None:
+        inv = getattr(adapter, "last_disp_inv_px", None)
+    return inv.float() if inv is not None else None
+
+
 def build_register_fn(
     device: torch.device,
     identity: bool = False,
@@ -630,15 +661,20 @@ def build_register_fn(
     flow_smooth_sigma: Optional[float] = None,
     baseline_name: Optional[str] = None,
     proposed_exp_dir: Optional[str] = None,
+    return_inverse: bool = False,
 ) -> Tuple[Callable[[torch.Tensor, torch.Tensor], torch.Tensor], Dict[str, object]]:
     """
     Returns `register_fn(moving [1,1,H,W], fixed [1,1,H,W]) -> disp_px [1,2,H,W]` (FP32)
     plus provenance metadata dict. Works uniformly for Identity, tm2d models, @baselines, and @method-dev!
+    When `return_inverse=True`, also attaches `meta["forward_with_inv_fn"]` returning `(disp_px, disp_inv_px_or_None)`.
     """
     if identity:
         def _id_fn(m: torch.Tensor, f: torch.Tensor) -> torch.Tensor:
             return torch.zeros((m.size(0), 2, m.size(2), m.size(3)), device=m.device, dtype=torch.float32)
-        return _id_fn, {"mode": "identity"}
+        meta: Dict[str, object] = {"mode": "identity"}
+        if return_inverse:
+            meta["forward_with_inv_fn"] = lambda m, f: (_id_fn(m, f), _id_fn(m, f))
+        return _id_fn, meta
 
     if baseline_name is not None:
         from tm2d.baselines.factory import (
@@ -654,7 +690,10 @@ def build_register_fn(
                 f_np = f[0, 0].detach().cpu().numpy().astype(np.float32)
                 d_np = run_classical_baseline(canon, m_np, f_np)
                 return torch.from_numpy(np.ascontiguousarray(d_np, dtype=np.float32)).unsqueeze(0).to(m.device)
-            return _cls_fn, {"mode": f"classical/{canon}"}
+            meta = {"mode": f"classical/{canon}"}
+            if return_inverse:
+                meta["forward_with_inv_fn"] = lambda m, f: (_cls_fn(m, f), None)
+            return _cls_fn, meta
 
         # Deep baseline checkpoint
         ckpt_path = exp_dir if (exp_dir and os.path.isfile(exp_dir)) else resolve_checkpoint(exp_dir, ckpt_name)
@@ -667,7 +706,14 @@ def build_register_fn(
         @torch.no_grad()
         def _deep_b_fn(m: torch.Tensor, f: torch.Tensor) -> torch.Tensor:
             return adapter.forward(m, f).disp_px.float()
-        return _deep_b_fn, {"mode": f"baseline/{canon}", "checkpoint": ckpt_path}
+        @torch.no_grad()
+        def _deep_b_inv_fn(m: torch.Tensor, f: torch.Tensor) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+            out = adapter.forward(m, f)
+            return out.disp_px.float(), _extract_disp_inv(out, adapter)
+        meta = {"mode": f"baseline/{canon}", "checkpoint": ckpt_path}
+        if return_inverse:
+            meta["forward_with_inv_fn"] = _deep_b_inv_fn
+        return _deep_b_fn, meta
 
     if proposed_exp_dir is not None:
         from tm2d.proposed.speckle_diff import build_proposed_adapter
@@ -675,14 +721,21 @@ def build_register_fn(
         ckpt = torch.load(ckpt_path, map_location=device, weights_only=False)
         model_kwargs = dict(ckpt.get("model_kwargs", {})) if isinstance(ckpt, dict) else {}
         img_sz = tuple(ckpt.get("img_size", [256, 256])) if isinstance(ckpt, dict) else (256, 256)
-        adapter = build_proposed_adapter(img_size=img_sz, device=device, return_inverse=False, **model_kwargs)
+        adapter = build_proposed_adapter(img_size=img_sz, device=device, return_inverse=return_inverse, **model_kwargs)
         sd = ckpt["state_dict"] if isinstance(ckpt, dict) and "state_dict" in ckpt else ckpt
         adapter.model.load_state_dict(sd)
         adapter.model.eval()
         @torch.no_grad()
         def _prop_fn(m: torch.Tensor, f: torch.Tensor) -> torch.Tensor:
             return adapter.forward(m, f).disp_px.float()
-        return _prop_fn, {"mode": "proposed/SpeckleCycleDiff", "checkpoint": ckpt_path, "model_kwargs": model_kwargs}
+        @torch.no_grad()
+        def _prop_inv_fn(m: torch.Tensor, f: torch.Tensor) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+            out = adapter.forward(m, f)
+            return out.disp_px.float(), _extract_disp_inv(out, adapter)
+        meta = {"mode": "proposed/SpeckleCycleDiff", "checkpoint": ckpt_path, "model_kwargs": model_kwargs}
+        if return_inverse:
+            meta["forward_with_inv_fn"] = _prop_inv_fn
+        return _prop_fn, meta
 
     if exp_dir is None:
         raise ValueError("Specify one of --identity, --exp_dir, --baseline_name, or --proposed_exp_dir.")
@@ -704,7 +757,15 @@ def build_register_fn(
     def _tm_fn(m: torch.Tensor, f: torch.Tensor) -> torch.Tensor:
         return adapter.forward(m, f).disp_px.float()
 
-    return _tm_fn, {"mode": f"{bb}/{mk}", "flow_smooth_sigma": sig, "checkpoint": ckpt_path}
+    @torch.no_grad()
+    def _tm_inv_fn(m: torch.Tensor, f: torch.Tensor) -> Tuple[torch.Tensor, Optional[torch.Tensor]]:
+        out = adapter.forward(m, f)
+        return out.disp_px.float(), _extract_disp_inv(out, adapter)
+
+    meta = {"mode": f"{bb}/{mk}", "flow_smooth_sigma": sig, "checkpoint": ckpt_path}
+    if return_inverse:
+        meta["forward_with_inv_fn"] = _tm_inv_fn
+    return _tm_fn, meta
 
 
 # =========================================================
@@ -1117,6 +1178,244 @@ def evaluate_camus_4c(
     return summary
 
 
+@torch.no_grad()
+def evaluate_cardiacudc(
+    register_fn: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
+    test_manifest: Path,
+    device: torch.device,
+    out_dir: Path,
+    meta: Optional[Dict[str, object]] = None,
+) -> Dict[str, object]:
+    """
+    True Multi-Center External Zero-Shot Evaluation on CardiacUDC (Site G & Site R; China multi-vendor).
+    Evaluates all 4 cardiac chambers {1:LV, 2:LA, 3:RA, 4:RV}, Unseen-3Ch (LA/RA/RV) mean Dice,
+    4-Ch mean Dice, 1-dir & 4-dir (Liu et al., IJCV 2024) heart-ROI folding, and scale-invariant LV FAC MAE.
+    """
+    ensure_dir(str(out_dir))
+    with open(test_manifest, "r", encoding="utf-8") as f:
+        items = [json.loads(line) for line in f if line.strip()]
+
+    t0 = time.time()
+    rows: List[Dict[str, object]] = []
+    for it in items:
+        with np.load(it["npz_path"], allow_pickle=True) as d:
+            m_im = d["moving"].astype(np.float32)
+            f_im = d["fixed"].astype(np.float32)
+            m_s5 = d["moving_seg_5c"].astype(np.int64)
+            f_s5 = d["fixed_seg_5c"].astype(np.int64)
+
+        m_t = torch.from_numpy(m_im[None, None, ...]).to(device)
+        f_t = torch.from_numpy(f_im[None, None, ...]).to(device)
+        ms_t = torch.from_numpy(m_s5[None, None, ...]).to(device)
+        fs_t = torch.from_numpy(f_s5[None, None, ...]).to(device)
+
+        disp = register_fn(m_t, f_t)
+        ws_t = warp_seg_with_pixel_flow(ms_t, disp, num_classes=5, method="bilinear_onehot")
+
+        sb = seg_metrics_multiclass(ms_t, fs_t, num_classes=5, spacing_hw=None, compute_surface=False)
+        sa = seg_metrics_multiclass(ws_t, fs_t, num_classes=5, spacing_hw=None, compute_surface=True)
+        heart_m = (fs_t > 0).float()
+        js = jacobian_stats(disp, roi_mask=heart_m)
+
+        pc_b = sb["per_class_dice"]
+        pc_a = sa["per_class_dice"]
+        d_lv, d_la, d_ra, d_rv = (
+            float(pc_a.get(1, float("nan"))),
+            float(pc_a.get(2, float("nan"))),
+            float(pc_a.get(3, float("nan"))),
+            float(pc_a.get(4, float("nan"))),
+        )
+        unseen_vals = [v for v in (d_la, d_ra, d_rv) if np.isfinite(v)]
+        all4_vals = [v for v in (d_lv, d_la, d_ra, d_rv) if np.isfinite(v)]
+
+        # Scale-invariant LV Fractional Area Change (FAC) on ED -> ES pairs (moving=ED, fixed=ES)
+        lv_fac_gt = float("nan")
+        lv_fac_pred = float("nan")
+        lv_fac_abs_err = float("nan")
+        if str(it.get("pair_type", "")) == "ed_to_es":
+            a_ed = float((m_s5 == 1).sum())
+            a_es_gt = float((f_s5 == 1).sum())
+            ws_np = ws_t[0, 0].detach().cpu().numpy()
+            a_es_pr = float((ws_np == 1).sum())
+            if a_ed > 0:
+                lv_fac_gt = 100.0 * (a_ed - a_es_gt) / a_ed
+                lv_fac_pred = 100.0 * (a_ed - a_es_pr) / a_ed
+                lv_fac_abs_err = abs(lv_fac_pred - lv_fac_gt)
+
+        rows.append({
+            "pair_name": it["pair_name"],
+            "video_id": it["video_id"],
+            "group_id": it["group_id"],
+            "site": it["site"],
+            "pair_type": it["pair_type"],
+            "dice_4ch_before": float(sb["dice"]),
+            "dice_4ch_after": float(np.mean(all4_vals)) if all4_vals else float("nan"),
+            "dice_lv_before": float(pc_b.get(1, float("nan"))),
+            "dice_lv_after": d_lv,
+            "dice_la_before": float(pc_b.get(2, float("nan"))),
+            "dice_la_after": d_la,
+            "dice_ra_before": float(pc_b.get(3, float("nan"))),
+            "dice_ra_after": d_ra,
+            "dice_rv_before": float(pc_b.get(4, float("nan"))),
+            "dice_rv_after": d_rv,
+            "dice_unseen_3ch_after": float(np.mean(unseen_vals)) if unseen_vals else float("nan"),
+            "hd95_px_4ch_after": float(sa["hd95_px"]),
+            "assd_px_4ch_after": float(sa["assd_px"]),
+            "fold_ratio": float(js["fold_ratio"]),
+            "fold_ratio_heart": float(js["fold_ratio_heart"]),
+            "fold_pct_heart": float(js["fold_ratio_heart"] * 100.0) if np.isfinite(js["fold_ratio_heart"]) else float("nan"),
+            "fold_ratio_4dir": float(js["fold_ratio_4dir"]),
+            "fold_ratio_heart_4dir": float(js["fold_ratio_heart_4dir"]),
+            "fold_pct_heart_4dir": float(js["fold_ratio_heart_4dir"] * 100.0) if np.isfinite(js["fold_ratio_heart_4dir"]) else float("nan"),
+            "log_jac_std": float(js["log_jac_std"]),
+            "lv_fac_gt": lv_fac_gt,
+            "lv_fac_pred": lv_fac_pred,
+            "lv_fac_abs_err": lv_fac_abs_err,
+        })
+
+    df = pd.DataFrame(rows)
+    df.to_csv(out_dir / "cardiacudc_cases.csv", index=False)
+
+    def _agg(sub: pd.DataFrame) -> Dict[str, object]:
+        def _ms(col: str) -> Dict[str, float]:
+            v = sub[col].astype(float).dropna()
+            return {
+                "mean": float(v.mean()) if len(v) else float("nan"),
+                "std": float(v.std(ddof=1)) if len(v) > 1 else (0.0 if len(v) == 1 else float("nan")),
+                "n": int(len(v)),
+            }
+
+        ed_sub = sub[sub["pair_type"] == "ed_to_es"]
+        fac_agree = compute_agreement_stats(
+            ed_sub["lv_fac_gt"].to_numpy(dtype=float),
+            ed_sub["lv_fac_pred"].to_numpy(dtype=float),
+        ) if len(ed_sub) else {}
+        return {
+            "num_pairs": int(len(sub)),
+            "num_videos": int(sub["video_id"].nunique()) if len(sub) else 0,
+            "num_groups": int(sub["group_id"].nunique()) if len(sub) else 0,
+            "dice_lv_after": _ms("dice_lv_after"),
+            "dice_la_after": _ms("dice_la_after"),
+            "dice_ra_after": _ms("dice_ra_after"),
+            "dice_rv_after": _ms("dice_rv_after"),
+            "dice_unseen_3ch_after": _ms("dice_unseen_3ch_after"),
+            "dice_4ch_after": _ms("dice_4ch_after"),
+            "dice_lv_before": _ms("dice_lv_before"),
+            "dice_4ch_before": _ms("dice_4ch_before"),
+            "hd95_px_4ch_after": _ms("hd95_px_4ch_after"),
+            "assd_px_4ch_after": _ms("assd_px_4ch_after"),
+            "fold_pct_heart": _ms("fold_pct_heart"),
+            "fold_pct_heart_4dir": _ms("fold_pct_heart_4dir"),
+            "fold_ratio_4dir": _ms("fold_ratio_4dir"),
+            "log_jac_std": _ms("log_jac_std"),
+            "lv_fac_mae_vs_gt": float(fac_agree.get("mae", float("nan"))),
+            "lv_fac_agreement": fac_agree,
+        }
+
+    meta_clean = {k: v for k, v in (meta or {}).items() if not callable(v)}
+    by_site = {str(s): _agg(df[df["site"] == s]) for s in sorted(df["site"].dropna().unique())}
+    by_pair_type = {str(pt): _agg(df[df["pair_type"] == pt]) for pt in sorted(df["pair_type"].dropna().unique())}
+    summary = {
+        "meta": meta_clean,
+        "test_manifest": str(test_manifest),
+        "elapsed_sec": round(time.time() - t0, 2),
+        "overall": _agg(df),
+        "by_site": by_site,
+        "by_pair_type": by_pair_type,
+    }
+    write_json(str(out_dir / "cardiacudc_metrics.json"), summary)
+    return summary
+
+
+@torch.no_grad()
+def evaluate_topo_audit(
+    register_fn: Callable[[torch.Tensor, torch.Tensor], torch.Tensor],
+    forward_with_inv_fn: Optional[Callable[[torch.Tensor, torch.Tensor], Tuple[torch.Tensor, Optional[torch.Tensor]]]],
+    test_manifest: Path,
+    device: torch.device,
+    out_dir: Path,
+    meta: Optional[Dict[str, object]] = None,
+) -> Dict[str, object]:
+    """
+    Fast topology & inverse-consistency audit on TED canonical test pairs:
+      - 1-direction discrete folding (global & heart ROI)
+      - 4-direction discrete folding (Liu et al., IJCV 2024; global & heart ROI)
+      - Exact analytical inverse residual ||phi_inv o phi - id||_2 and ||phi o phi_inv - id||_2 (when adapter exposes disp_inv_px)
+      - Neural bidirectional Inverse Consistency Error (ICE global & heart ROI)
+    """
+    ensure_dir(str(out_dir))
+    ds = CAMUSInferDataset(str(test_manifest), transforms=None, return_meta=True)
+    t0 = time.time()
+    rows: List[Dict[str, object]] = []
+    has_analytic_inv = False
+
+    for idx in range(len(ds)):
+        x, y, xs, ys, m = ds[idx]
+        m_t = x.unsqueeze(0).to(device)
+        f_t = y.unsqueeze(0).to(device)
+        ms_t = xs.unsqueeze(0).to(device).float()
+        fs_t = ys.unsqueeze(0).to(device).float()
+        heart_f, _ = get_heart_bg_masks(fs_t)
+        heart_m, _ = get_heart_bg_masks(ms_t)
+
+        if forward_with_inv_fn is not None:
+            disp_fwd, disp_inv = forward_with_inv_fn(m_t, f_t)
+        else:
+            disp_fwd, disp_inv = register_fn(m_t, f_t), None
+        disp_bwd = register_fn(f_t, m_t)
+
+        js = jacobian_stats(disp_fwd, roi_mask=heart_f)
+        ice_all, ice_heart = inverse_consistency_error(disp_fwd, disp_bwd, roi_mask=heart_f)
+
+        an_f_all = an_f_heart = an_r_all = an_r_heart = float("nan")
+        if disp_inv is not None:
+            has_analytic_inv = True
+            an_f_all, an_f_heart = inverse_consistency_error(disp_fwd, disp_inv, roi_mask=heart_f)
+            an_r_all, an_r_heart = inverse_consistency_error(disp_inv, disp_fwd, roi_mask=heart_m)
+
+        rows.append({
+            "pair_name": m["pair_name"],
+            "patient_id": m["patient_id"],
+            "pair_type": m["pair_type"],
+            "fold_pct_global": float(js["fold_ratio"] * 100.0),
+            "fold_pct_heart": float(js["fold_ratio_heart"] * 100.0) if np.isfinite(js["fold_ratio_heart"]) else float("nan"),
+            "fold_pct_global_4dir": float(js["fold_ratio_4dir"] * 100.0) if np.isfinite(js["fold_ratio_4dir"]) else float("nan"),
+            "fold_pct_heart_4dir": float(js["fold_ratio_heart_4dir"] * 100.0) if np.isfinite(js["fold_ratio_heart_4dir"]) else float("nan"),
+            "log_jac_std": float(js["log_jac_std"]),
+            "ice_px": float(ice_all),
+            "ice_heart_px": float(ice_heart),
+            "analytic_inv_res_px": float(an_f_all),
+            "analytic_inv_res_heart_px": float(an_f_heart),
+            "analytic_inv_rev_px": float(an_r_all),
+            "analytic_inv_rev_heart_px": float(an_r_heart),
+        })
+
+    df = pd.DataFrame(rows)
+    df.to_csv(out_dir / "topo_audit_cases.csv", index=False)
+    metric_cols = [c for c in df.columns if c not in ("pair_name", "patient_id", "pair_type")]
+    meta_clean = {k: v for k, v in (meta or {}).items() if not callable(v)}
+    summary = {
+        "meta": meta_clean,
+        "test_manifest": str(test_manifest),
+        "num_pairs": int(len(df)),
+        "num_patients": int(df["patient_id"].nunique()),
+        "has_analytic_inverse": bool(has_analytic_inv),
+        "elapsed_sec": round(time.time() - t0, 2),
+        "overall": {
+            c: {
+                "mean": float(df[c].dropna().mean()) if df[c].notna().any() else float("nan"),
+                "std": float(df[c].dropna().std(ddof=1)) if df[c].notna().sum() > 1 else float("nan"),
+                "max": float(df[c].dropna().max()) if df[c].notna().any() else float("nan"),
+            }
+            for c in metric_cols
+        },
+        "nonzero_fold_pairs_1dir_heart": int((df["fold_pct_heart"] > 0).sum()),
+        "nonzero_fold_pairs_4dir_heart": int((df["fold_pct_heart_4dir"] > 0).sum()),
+    }
+    write_json(str(out_dir / "topo_audit.json"), summary)
+    return summary
+
+
 # =========================================================
 # 6. Analytic Self-Test & Legacy Smoke Test
 # =========================================================
@@ -1215,12 +1514,42 @@ def run_self_test():
         print("  SKIP: Quantitative_Results_TED dirs not found")
 
 
+    print("=== [5/5] Testing 4-direction discrete Jacobian (Liu et al., IJCV 2024) ===")
+    H3, W3 = 32, 32
+    zero_disp = torch.zeros((1, 2, H3, W3), dtype=torch.float32)
+    j4_id = jacobian_determinant_4dir_2d(zero_disp)
+    assert j4_id.shape == (1, 4, H3 - 2, W3 - 2)
+    assert float((j4_id - 1.0).abs().max().item()) < 1e-6
+    js_id = jacobian_stats(zero_disp, roi_mask=torch.ones((1, 1, H3, W3)))
+    assert js_id["fold_ratio"] == 0.0 and js_id["fold_ratio_4dir"] == 0.0 and js_id["fold_ratio_heart_4dir"] == 0.0
+
+    yy3, xx3 = torch.meshgrid(torch.arange(H3, dtype=torch.float32), torch.arange(W3, dtype=torch.float32), indexing="ij")
+    aff_disp = torch.stack([0.15 * yy3, -0.10 * xx3], dim=0).unsqueeze(0)
+    j4_aff = jacobian_determinant_4dir_2d(aff_disp)
+    assert float((j4_aff - 1.035).abs().max().item()) < 1e-5
+    assert jacobian_stats(aff_disp)["fold_ratio_4dir"] == 0.0
+
+    # Single-pixel fold spike at (10, 10): 1-dir (++) at (10,10) sees +3.0 > 0 (misses backward fold at (10,10)!),
+    # whereas 4-dir catches backward fold (-1.0 <= 0) cleanly!
+    spike = torch.zeros((1, 2, H3, W3), dtype=torch.float32)
+    spike[0, 0, 10, 10] = -2.0
+    j1_sp = jacobian_determinant_2d(spike)
+    j4_sp = jacobian_determinant_4dir_2d(spike)
+    assert float(j1_sp[0, 10, 10].item()) > 0.0
+    assert float(j4_sp[0, :, 9, 9].min().item()) <= 0.0
+    roi_pt = torch.zeros((1, 1, H3, W3), dtype=torch.float32)
+    roi_pt[0, 0, 10, 10] = 1.0
+    js_sp = jacobian_stats(spike, roi_mask=roi_pt)
+    assert js_sp["fold_ratio_heart"] == 0.0 and js_sp["fold_ratio_heart_4dir"] == 1.0
+    print(f"  PASS: Identity=1.0, Affine=1.035, Spike@(10,10) 1-dir_ROI={js_sp['fold_ratio_heart']:.1f} vs 4-dir_ROI={js_sp['fold_ratio_heart_4dir']:.1f}")
+
+
 # =========================================================
 # CLI Entrypoint
 # =========================================================
 def build_argparser():
     p = argparse.ArgumentParser("Clinical & Statistical Evaluation Suite (MASTER_PROTOCOL.md)")
-    p.add_argument("--mode", type=str, required=True, choices=["stats", "clinical", "stress", "camus_4c", "self_test"])
+    p.add_argument("--mode", type=str, required=True, choices=["stats", "clinical", "stress", "camus_4c", "cardiacudc", "topo_audit", "self_test"])
     # Shared
     p.add_argument("--out_dir", type=str, default=r"F:\tmp\clinical_eval_out")
     p.add_argument("--gpu", type=int, default=0)
@@ -1268,6 +1597,7 @@ def main():
         return
 
     device = torch.device(f"cuda:{args.gpu}" if torch.cuda.is_available() else "cpu")
+    need_inv = (args.mode == "topo_audit")
     reg_fn, meta = build_register_fn(
         device=device,
         identity=args.identity,
@@ -1278,6 +1608,7 @@ def main():
         flow_smooth_sigma=args.flow_smooth_sigma,
         baseline_name=args.baseline_name,
         proposed_exp_dir=args.proposed_exp_dir,
+        return_inverse=need_inv,
     )
 
     if args.mode == "clinical":
@@ -1312,6 +1643,50 @@ def main():
             f"LV+Myo={ov['dice_lv_myo_after']['mean']:.4f} (LV={ov['dice_lv_after']['mean']:.4f}, Myo={ov['dice_myo_after']['mean']:.4f}) | "
             f"Unseen LA={ov['dice_la_before']['mean']:.4f}->{ov['dice_la_after']['mean']:.4f} (HD95={ov['hd95_mm_la_after']['mean']:.2f}mm) | "
             f"Fold_H={ov['fold_ratio_heart']['mean']*100:.3f}%"
+        )
+        return
+
+    if args.mode == "cardiacudc":
+        manifest = Path(args.test_manifest)
+        if str(args.test_manifest).endswith("TED_2D_phases\\test_pairs.jsonl"):
+            cand = Path(r"F:\Project\TransMorph\data\CardiacUDC_ext\cardiacudc_pairs.jsonl")
+            if cand.exists():
+                manifest = cand
+        res = evaluate_cardiacudc(reg_fn, manifest, device=device, out_dir=out_dir, meta=meta)
+        ov = res["overall"]
+        print(
+            f"[CardiacUDC Zero-Shot] N={ov['num_videos']} videos ({ov['num_pairs']} pairs) | "
+            f"4-Ch={ov['dice_4ch_after']['mean']:.4f} | LV={ov['dice_lv_after']['mean']:.4f} | "
+            f"Unseen-3Ch={ov['dice_unseen_3ch_after']['mean']:.4f} "
+            f"(LA={ov['dice_la_after']['mean']:.4f}, RA={ov['dice_ra_after']['mean']:.4f}, RV={ov['dice_rv_after']['mean']:.4f}) | "
+            f"FoldH(1d/4d)={ov['fold_pct_heart']['mean']:.3f}%/{ov['fold_pct_heart_4dir']['mean']:.3f}% | "
+            f"LV_FAC_MAE={ov['lv_fac_mae_vs_gt']:.2f}%"
+        )
+        for sname, sdict in res["by_site"].items():
+            print(
+                f"  [Site {sname}] N={sdict['num_videos']}v ({sdict['num_pairs']}p) | "
+                f"4-Ch={sdict['dice_4ch_after']['mean']:.4f}, LV={sdict['dice_lv_after']['mean']:.4f}, "
+                f"Unseen-3Ch={sdict['dice_unseen_3ch_after']['mean']:.4f}, "
+                f"FoldH_4d={sdict['fold_pct_heart_4dir']['mean']:.3f}%, FAC_MAE={sdict['lv_fac_mae_vs_gt']:.2f}%"
+            )
+        return
+
+    if args.mode == "topo_audit":
+        res = evaluate_topo_audit(
+            reg_fn,
+            meta.get("forward_with_inv_fn"),
+            Path(args.test_manifest),
+            device=device,
+            out_dir=out_dir,
+            meta=meta,
+        )
+        ov = res["overall"]
+        print(
+            f"[Topology & Inverse Audit] N={res['num_patients']}p ({res['num_pairs']} pairs) | "
+            f"FoldH_1d={ov['fold_pct_heart']['mean']:.4f}% ({res['nonzero_fold_pairs_1dir_heart']}/{res['num_pairs']}) | "
+            f"FoldH_4d={ov['fold_pct_heart_4dir']['mean']:.4f}% ({res['nonzero_fold_pairs_4dir_heart']}/{res['num_pairs']}) | "
+            f"ICE_H={ov['ice_heart_px']['mean']:.3f}px | "
+            f"AnalyticInv_H={ov['analytic_inv_res_heart_px']['mean']:.4f}px (has_inv={res['has_analytic_inverse']})"
         )
 
 

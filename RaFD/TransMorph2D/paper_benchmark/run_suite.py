@@ -37,6 +37,7 @@ for _env_k, _env_v in [
     ("TMP", r"F:\tmp"),
     ("TORCH_HOME", r"F:\torch_cache"),
     ("MPLCONFIGDIR", r"F:\tmp\matplotlib"),
+    ("HF_HOME", r"F:\hf_cache"),
 ]:
     os.environ[_env_k] = _env_v
     os.makedirs(_env_v, exist_ok=True)
@@ -49,6 +50,7 @@ PYTHON_EXE = Path(r"F:\conda_envs\312base\python.exe")
 CANONICAL_DATA_DIR = Path(r"F:\Project\TransMorph\data\TED\TED_2D_phases")
 FIVEFOLD_DATA_DIR = Path(r"F:\Project\TransMorph\data\TED\TED_2D_5fold")
 CAMUS_DATA_DIR = Path(r"F:\Project\TransMorph\data\CAMUS_test")
+CARDIACUDC_MANIFEST = Path(r"F:\Project\TransMorph\data\CardiacUDC_ext\cardiacudc_pairs.jsonl")
 
 BENCH_ROOT = REPO_ROOT / "paper_benchmark"
 REGISTRY_ROOT = BENCH_ROOT / "results_registry"
@@ -56,7 +58,7 @@ TMP_CKPT_ROOT = BENCH_ROOT / "_tmp_ckpt"
 MASTER_CSV_PATH = REGISTRY_ROOT / "master_results.csv"
 
 MIN_FREE_F_GB = 5.0
-MIN_FREE_C_GB = 5.0
+MIN_FREE_C_GB = 3.0
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -64,7 +66,7 @@ if str(REPO_ROOT) not in sys.path:
 
 def build_safe_env() -> Dict[str, str]:
     """Return environment dictionary forcing all caches and temp dirs onto F:\\."""
-    for d in (r"F:\tmp", r"F:\tmp\matplotlib", r"F:\pip_cache", r"F:\torch_cache"):
+    for d in (r"F:\tmp", r"F:\tmp\matplotlib", r"F:\pip_cache", r"F:\torch_cache", r"F:\hf_cache"):
         os.makedirs(d, exist_ok=True)
     env = os.environ.copy()
     env["PIP_CACHE_DIR"] = r"F:\pip_cache"
@@ -72,6 +74,7 @@ def build_safe_env() -> Dict[str, str]:
     env["TMP"] = r"F:\tmp"
     env["TORCH_HOME"] = r"F:\torch_cache"
     env["MPLCONFIGDIR"] = r"F:\tmp\matplotlib"
+    env["HF_HOME"] = r"F:\hf_cache"
     env["PYTHONUNBUFFERED"] = "1"
     prev_pp = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = str(REPO_ROOT) + (os.pathsep + prev_pp if prev_pp else "")
@@ -138,6 +141,8 @@ class ExperimentSpec:
     run_clinical: bool = False
     run_stress: bool = False
     run_camus: bool = False
+    run_cardiacudc: bool = False
+    run_topo_audit: bool = False
     extra_args: Dict[str, Any] = field(default_factory=dict)
     notes: str = ""
 
@@ -850,13 +855,15 @@ def run_deep_baseline_train_eval(
         val_set = CAMUSInferDataset(spec.val_manifest, transforms=None, return_meta=True, cache_ram=True)
         num_classes = infer_num_classes(val_set)
 
-        adapter = build_baseline_system(spec.model_key, img_size=(256, 256), device=device)
+        model_kwargs = dict(spec.extra_args.get("model_kwargs", {}))
+        adapter = build_baseline_system(spec.model_key, img_size=(256, 256), device=device, **model_kwargs)
         n_params = sum(p.numel() for p in adapter.model.parameters())
-        print(f"Model={spec.model_key} (backbone={adapter.backbone}) | Params={n_params:,}")
+        print(f"Model={spec.model_key} (backbone={adapter.backbone}, kwargs={model_kwargs}) | Params={n_params:,}")
 
         cfg_dict = asdict(spec)
         cfg_dict["num_classes"] = num_classes
         cfg_dict["img_size"] = [256, 256]
+        cfg_dict["model_kwargs"] = model_kwargs
         write_json(str(tmp_exp_dir / "config.json"), cfg_dict)
 
         sampler = None
@@ -873,6 +880,63 @@ def run_deep_baseline_train_eval(
             val_set, batch_size=1, shuffle=False, num_workers=0,
             pin_memory=(device.type == "cuda"), drop_last=False,
         )
+
+        # Optional plug-and-play Phase-Transitive Cardiac Cycle Triplet distillation (Route B)
+        lambda_trans = float(spec.extra_args.get("lambda_trans", 0.0))
+        triplet_freq = max(1, int(spec.extra_args.get("triplet_freq", 1)))
+        triplet_loader = None
+        triplet_iter = None
+        criterion_trans = None
+        if lambda_trans > 0.0 and spec.triplet_manifest:
+            from tm2d.proposed.losses import TransitiveCycleLoss
+            from tm2d.proposed.triplet_data import (
+                CardiacTripletDataset,
+                EchoTripletAugment2D,
+                build_balanced_triplet_sampler,
+            )
+
+            t_tf = (
+                EchoTripletAugment2D()
+                if spec.aug
+                else EchoTripletAugment2D(reverse_prob=0.5, hflip_prob=0.0, affine_prob=0.0, intensity_prob=0.0)
+            )
+            t_set = CardiacTripletDataset(
+                spec.triplet_manifest,
+                transforms=t_tf,
+                return_seg=False,
+                return_meta=False,
+                cache_ram=True,
+            )
+            t_sampler = None
+            if bool(spec.extra_args.get("balance_triplet_types", True)):
+                t_sampler, t_counts = build_balanced_triplet_sampler(t_set)
+                print(f"Triplet dataset ({len(t_set)} triplets) balanced sampling: {t_counts}")
+            else:
+                print(f"Triplet dataset loaded: {len(t_set)} triplets from {spec.triplet_manifest}")
+            t_bsz = int(spec.extra_args.get("triplet_batch_size", max(spec.batch_size // 2, 1)))
+            triplet_loader = DataLoader(
+                t_set,
+                batch_size=min(t_bsz, len(t_set)),
+                shuffle=(t_sampler is None),
+                sampler=t_sampler,
+                num_workers=0,
+                pin_memory=(device.type == "cuda"),
+                drop_last=(len(t_set) >= t_bsz),
+            )
+            has_analytic_inv = bool(spec.model_key == "CorrMLP2D" and getattr(adapter.model, "use_svf", False))
+            criterion_trans = TransitiveCycleLoss(
+                w_flow=float(spec.extra_args.get("w_trans_flow", 0.30)),
+                w_img=float(spec.extra_args.get("w_trans_img", 0.50)),
+                w_svf_cycle=(0.10 if has_analytic_inv else 0.0),
+                w_loop=float(spec.extra_args.get("w_trans_loop", 0.10)),
+                detach_short=bool(spec.extra_args.get("detach_short", True)),
+                use_sector_mask=True,
+            ).to(device)
+            print(
+                f"Plug-in Transitive Triplets ENABLED: lambda_trans={lambda_trans}, "
+                f"detach_short={bool(spec.extra_args.get('detach_short', True))}, "
+                f"triplet_bs={t_bsz}, freq={triplet_freq}, svf_ic={0.10 if has_analytic_inv else 0.0}"
+            )
 
         criterion_img = build_similarity_loss(spec.sim_loss, device, lncc_win=9)
         criterion_reg = BendingEnergy2d().to(device) if spec.reg_type == "bending" else Grad2d(penalty="l2").to(device)
@@ -900,16 +964,26 @@ def run_deep_baseline_train_eval(
         best_ssim = -1e9
         for epoch in range(1, spec.epochs + 1):
             t_ep = time.time()
-            tr_stats = train_baseline_one_epoch(
+            ep_out = train_baseline_one_epoch(
                 adapter, train_loader, optimizer, scaler,
                 criterion_img, criterion_reg, criterion_ic, criterion_jac,
                 step_cfg, device, epoch, spec.epochs, spec.lr,
+                triplet_loader=triplet_loader,
+                triplet_iter=triplet_iter,
+                criterion_trans=criterion_trans,
+                lambda_trans=lambda_trans,
+                triplet_freq=triplet_freq,
             )
+            if triplet_loader is not None:
+                tr_stats, triplet_iter = ep_out
+            else:
+                tr_stats = ep_out
             ep_sec = time.time() - t_ep
+            trans_str = f" trans={tr_stats.get('trans_loss', 0.0):.4f}" if triplet_loader is not None else ""
             print(
                 f"\n[Epoch {epoch:04d}/{spec.epochs:04d}] ({ep_sec:.1f}s) "
-                f"loss={tr_stats['loss']:.5f} sim={tr_stats['sim_loss']:.5f} dice={tr_stats['dice_loss']:.5f} "
-                f"reg={tr_stats['reg_loss']:.5f} ic={tr_stats['ic_loss']:.5f} jac={tr_stats['jac_loss']:.5f} | "
+                f"loss={tr_stats['loss']:.5f} sim={tr_stats['sim_loss']:.5f} dice={tr_stats['dice_loss']:.5f}"
+                f"{trans_str} reg={tr_stats['reg_loss']:.5f} ic={tr_stats['ic_loss']:.5f} jac={tr_stats['jac_loss']:.5f} | "
                 f"|u|={tr_stats['disp_abs_mean_px']:.3f}px H/BG={tr_stats['disp_heart_bg_ratio']:.2f} lr={tr_stats['lr']:.2e}"
             )
 
@@ -1084,6 +1158,46 @@ def run_auxiliary_evals(
             with open(jpath, "r", encoding="utf-8") as f:
                 aux[tag] = json.load(f)
 
+    if spec.run_cardiacudc:
+        if not CARDIACUDC_MANIFEST.exists():
+            raise FileNotFoundError(f"CardiacUDC manifest missing: {CARDIACUDC_MANIFEST}")
+        out_sub = reg_exp_dir / "cardiacudc_eval"
+        cmd = [
+            str(PYTHON_EXE), cli_script, "--mode", "cardiacudc",
+            *model_flags,
+            "--test_manifest", str(CARDIACUDC_MANIFEST),
+            "--out_dir", str(out_sub),
+        ]
+        run_subprocess(cmd, env=env, log_file=out_sub / "cardiacudc_stdout.log")
+        jpath = out_sub / "cardiacudc_metrics.json"
+        if not jpath.exists():
+            raise ValueError(f"Expected cardiacudc_metrics.json missing: {jpath}")
+        with open(jpath, "r", encoding="utf-8") as f:
+            c_data = json.load(f)
+        d4 = float(c_data.get("overall", {}).get("dice_4ch_after", {}).get("mean", float("nan")))
+        if math.isnan(d4) or math.isinf(d4):
+            raise ValueError(f"Integrity check FAILED: cardiacudc dice_4ch_after is {d4}")
+        aux["cardiacudc"] = c_data
+
+    if spec.run_topo_audit and Path(spec.test_manifest).exists():
+        out_sub = reg_exp_dir / "topo_audit"
+        cmd = [
+            str(PYTHON_EXE), cli_script, "--mode", "topo_audit",
+            *model_flags,
+            "--test_manifest", spec.test_manifest,
+            "--out_dir", str(out_sub),
+        ]
+        run_subprocess(cmd, env=env, log_file=out_sub / "topo_audit_stdout.log")
+        jpath = out_sub / "topo_audit.json"
+        if not jpath.exists():
+            raise ValueError(f"Expected topo_audit.json missing: {jpath}")
+        with open(jpath, "r", encoding="utf-8") as f:
+            t_data = json.load(f)
+        f4d = float(t_data.get("overall", {}).get("fold_pct_heart_4dir", {}).get("mean", float("nan")))
+        if math.isnan(f4d) or math.isinf(f4d):
+            raise ValueError(f"Integrity check FAILED: topo_audit fold_pct_heart_4dir is {f4d}")
+        aux["topo_audit"] = t_data
+
     return aux
 
 
@@ -1217,6 +1331,8 @@ MASTER_CSV_FIELDS = [
     "es_prop_dice", "cycle_mean_dice", "closure_drift_mm", "ef_mae_mask", "ef_pearson_r",
     "stress_s030_dice", "stress_shadow_dice",
     "camus4c_lv_myo", "camus4c_la", "camus2c_lv_myo", "camus2c_la",
+    "cardiacudc_4ch", "cardiacudc_lv", "cardiacudc_unseen3ch", "cardiacudc_fold4d_pct", "cardiacudc_fac_mae",
+    "topo_fold4d_heart_pct", "topo_analytic_inv_px",
     "train_sec", "eval_sec", "ckpt_pruned", "free_f_gb", "free_c_gb",
     "timestamp", "notes",
 ]
@@ -1268,6 +1384,8 @@ def extract_master_row(
     st_c = aux_evals.get("stress", {}).get("conditions", {})
     c4_o = aux_evals.get("camus_4ch", {}).get("overall", {})
     c2_o = aux_evals.get("camus_2ch", {}).get("overall", {})
+    cu_o = aux_evals.get("cardiacudc", {}).get("overall", {})
+    tp_o = aux_evals.get("topo_audit", {}).get("overall", {})
 
     return {
         "exp_id": spec.exp_id,
@@ -1317,6 +1435,13 @@ def extract_master_row(
         "camus4c_la": _opt_round(c4_o.get("dice_la_after", {}).get("mean"), 4),
         "camus2c_lv_myo": _opt_round(c2_o.get("dice_lv_myo_after", {}).get("mean"), 4),
         "camus2c_la": _opt_round(c2_o.get("dice_la_after", {}).get("mean"), 4),
+        "cardiacudc_4ch": _opt_round(cu_o.get("dice_4ch_after", {}).get("mean"), 4),
+        "cardiacudc_lv": _opt_round(cu_o.get("dice_lv_after", {}).get("mean"), 4),
+        "cardiacudc_unseen3ch": _opt_round(cu_o.get("dice_unseen_3ch_after", {}).get("mean"), 4),
+        "cardiacudc_fold4d_pct": _opt_round(cu_o.get("fold_pct_heart_4dir", {}).get("mean"), 4),
+        "cardiacudc_fac_mae": _opt_round(cu_o.get("lv_fac_mae_vs_gt"), 3),
+        "topo_fold4d_heart_pct": _opt_round(tp_o.get("fold_pct_heart_4dir", {}).get("mean"), 4),
+        "topo_analytic_inv_px": _opt_round(tp_o.get("analytic_inv_res_heart_px", {}).get("mean"), 4),
         "train_sec": round(train_sec, 1),
         "eval_sec": round(eval_sec, 1),
         "ckpt_pruned": ckpt_pruned,
@@ -1415,6 +1540,8 @@ def build_proposed_train_cmd(spec: ExperimentSpec, tmp_root: Path) -> List[str]:
     ]
     if spec.triplet_manifest:
         cmd.extend(["--triplet_manifest", spec.triplet_manifest])
+    elif float(spec.extra_args.get("lambda_trans", 0.5)) <= 0.0:
+        cmd.append("--no_auto_mine_triplets")
     if spec.aug:
         cmd.append("--aug")
     if spec.balance_pair_types:
@@ -1470,7 +1597,9 @@ def execute_experiment(
     print("\n" + "=" * 84)
     print(f"[START] {spec.exp_id} | stage={spec.stage} | runner={spec.runner} | sup={spec.supervision}")
     print(f"        model={spec.backbone}/{spec.model_key} | ckpt={effective_ckpt} ({ckpt_selection_label}) | "
-          f"dice={spec.lambda_dice} | roi={spec.train_sim_roi} | clin={spec.run_clinical} | stress={spec.run_stress} | camus={spec.run_camus}")
+          f"dice={spec.lambda_dice} | roi={spec.train_sim_roi} | seed={spec.seed} | keep={spec.keep_checkpoint}")
+    print(f"        evals: clin={spec.run_clinical} | stress={spec.run_stress} | camus={spec.run_camus} | "
+          f"cudc={spec.run_cardiacudc} | topo={spec.run_topo_audit}")
     print("=" * 84)
 
     if dry_run:
@@ -1478,6 +1607,9 @@ def execute_experiment(
             print("DRY-RUN train:", " ".join(build_tm2d_train_cmd(spec, TMP_CKPT_ROOT)))
         elif spec.runner == "proposed":
             print("DRY-RUN train:", " ".join(build_proposed_train_cmd(spec, TMP_CKPT_ROOT)))
+        elif spec.runner == "deep_baseline":
+            print(f"DRY-RUN deep_baseline: model={spec.model_key} sim={spec.sim_loss} reg={spec.reg_type}({spec.lambda_reg}) "
+                  f"ic={spec.lambda_ic} jac={spec.lambda_jac} triplets={spec.triplet_manifest} extra={spec.extra_args}")
         print("DRY-RUN registry:", reg_exp_dir)
         return None
 
@@ -1603,6 +1735,7 @@ def execute_experiment(
         "params_m": params_m,
         "latency_ms_mean": infer_ms_pair,
         "latency_ms_std": infer_ms_std,
+        "latency_profiled_isolated": True,
         "train_time_sec": round(train_sec, 2),
         "checkpoint_pruned": bool(prune_info["ckpt_pruned"]),
     })
@@ -1618,6 +1751,7 @@ def execute_experiment(
         "params_m": params_m,
         "infer_ms_pair": infer_ms_pair,
         "infer_ms_std": infer_ms_std,
+        "latency_profiled_isolated": True,
         "train_sec": round(train_sec, 2),
         "eval_sec": round(eval_sec, 2),
         "disk_before_gb": {"C": c_before, "F": f_before},

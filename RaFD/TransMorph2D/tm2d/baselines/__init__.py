@@ -9,6 +9,7 @@ from .classical import (
     run_sitk_diff_demons,
     run_sitk_sym_demons,
 )
+from .corrmlp import CorrMLP2D
 from .factory import (
     BaselineConfig,
     BaselineRegistrationAdapter,
@@ -39,6 +40,7 @@ __all__ = [
     "VoxelMorphDiff2D",
     "LapIRN2D",
     "TransMorphBSpl2D",
+    "CorrMLP2D",
     # Building blocks
     "VecInt2d",
     "resize_disp_2d",
