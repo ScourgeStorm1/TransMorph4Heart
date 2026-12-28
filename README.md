@@ -9,6 +9,7 @@ Official PyTorch implementation and reproducible benchmark suite for:
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](requirements.txt)
 [![PyTorch 2.1+](https://img.shields.io/badge/PyTorch-2.1%2B-orange.svg)](requirements.txt)
+[![Pretrained Weights v1.0.0](https://img.shields.io/badge/Weights-Release%20v1.0.0-purple.svg)](https://github.com/ScourgeStorm1/TransMorph4Heart/releases/tag/v1.0.0)
 
 ---
 
@@ -84,6 +85,20 @@ TransMorph4Heart/
     ├── train_TransMorph.py                  # Training CLI entrypoint
     └── infer_TransMorph.py                  # Evaluation & visualization CLI entrypoint
 ```
+
+---
+
+## Pretrained Checkpoints ([Release v1.0.0](https://github.com/ScourgeStorm1/TransMorph4Heart/releases/tag/v1.0.0))
+
+Five core checkpoints trained on the canonical 68-patient French TED split (`seed=42`, pure model state dictionaries without optimizer bloat, `89.4 MB` total) are hosted on GitHub Releases with full [`SHA256SUMS.txt`](https://github.com/ScourgeStorm1/TransMorph4Heart/releases/download/v1.0.0/SHA256SUMS.txt):
+
+| Checkpoint | Model & Supervision Track | TED Dice (N=16) | TED 4-Dir Fold_FG | China CardiacUDC 4-Ch (N=283) | Size | SHA256 (prefix) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| [`phasecyclediff_v31_unsup_seed42.pth.tar`](https://github.com/ScourgeStorm1/TransMorph4Heart/releases/download/v1.0.0/phasecyclediff_v31_unsup_seed42.pth.tar) | **PhaseCycleDiff v3.1** (Flagship, Track A Pure Unsupervised) | 0.8897 | 0.000% | 0.8558 (`<=0.001%` fold) | 27.2 MB | `befbf171ca0e760e` |
+| [`phasecyclediff_v31_weak_seed42.pth.tar`](https://github.com/ScourgeStorm1/TransMorph4Heart/releases/download/v1.0.0/phasecyclediff_v31_weak_seed42.pth.tar) | **PhaseCycleDiff v3.1-W** (Track B Weakly-Supervised, `lambda_dice=0.5`) | 0.9023 | 0.000% | 0.8605 (`0.000%` fold) | 27.2 MB | `7ebc734bbbedbf27` |
+| [`corrmlp2d_transsg_unsup_seed42.pth.tar`](https://github.com/ScourgeStorm1/TransMorph4Heart/releases/download/v1.0.0/corrmlp2d_transsg_unsup_seed42.pth.tar) | **CorrMLP-2D (2D-SVF) + TransSG** (Track A, `28.0 ms`) | 0.8956 | 0.047% | 0.8572 (`0.224%` fold) | 17.2 MB | `7a6a09974294d7f6` |
+| [`lapirn2d_transsg_unsup_seed42.pth.tar`](https://github.com/ScourgeStorm1/TransMorph4Heart/releases/download/v1.0.0/lapirn2d_transsg_unsup_seed42.pth.tar) | **LapIRN-2D + TransSG** (Track A, `12.5 ms`) | 0.8809 | 0.145% | 0.8191 (`0.292%` fold) | 10.1 MB | `4e51c2b8c5891576` |
+| [`unetseg2d_ted_supervised_seed42.pth.tar`](https://github.com/ScourgeStorm1/TransMorph4Heart/releases/download/v1.0.0/unetseg2d_ted_supervised_seed42.pth.tar) | **UNetSeg2D** (Direct Segmentation Reference, 1,658 TED frames) | ES 0.8473 | N/A | LV 0.1032 (domain shift ref) | 7.8 MB | `5bb1ed4f596a46a9` |
 
 ---
 
