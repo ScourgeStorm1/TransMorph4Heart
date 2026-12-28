@@ -1,9 +1,15 @@
-# Datasets
+# Datasets & raw medical imaging (NEVER commit patient data)
 data/
 !RaFD/TransMorph2D/data
 !RaFD/TransMorph2D/data/**
+*.mhd
+*.raw
+*.nii
+*.nii.gz
+*.parquet
+*.npz
 
-# Experiment outputs & checkpoints
+# Model checkpoints & experiment registries
 *.pt
 *.pth
 *.pth.tar
@@ -15,15 +21,34 @@ RaFD/TransMorph2D/paper_benchmark/_tmp_ckpt/
 paper_benchmark/results_registry/
 RaFD/TransMorph2D/paper_benchmark/results_registry/
 colab_package/
-*.npz
 *.zip
 
-# Logs
+# Local-only manuscript drafts, intermediate outputs & internal audit docs
+RaFD/TransMorph2D/overleaf_phasecyclediff/
+RaFD/TransMorph2D/paper_benchmark/paper_outputs_draft/
+RaFD/TransMorph2D/paper_benchmark/paper_outputs_final/
+RaFD/TransMorph2D/paper_benchmark/paper_outputs_final_v31/
+RaFD/TransMorph2D/paper_benchmark/PAPER_OUTLINE_OVERLEAF.md
+RaFD/TransMorph2D/paper_benchmark/AUDIT_REPORT.md
+RaFD/TransMorph2D/paper_benchmark/PAPER_PACKAGE.md
+RaFD/TransMorph2D/paper_benchmark/merge_colab_results.py
+RaFD/TransMorph2D/paper_benchmark/run_optionB_v31.py
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Logs & OS/Python/Jupyter caches
 logs/
 *.log
-
-# Python & Jupyter caches
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .pytest_cache/
+.DS_Store
+Thumbs.db

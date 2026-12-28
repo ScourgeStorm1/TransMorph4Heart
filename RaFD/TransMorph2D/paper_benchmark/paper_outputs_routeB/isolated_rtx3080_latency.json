@@ -1,0 +1,1234 @@
+{
+  "benchmark_meta": {
+    "gpu_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+    "torch_version": "2.9.0+cu126",
+    "cuda_version": "12.6",
+    "cudnn_version": 91002,
+    "platform": "Windows-11-10.0.26200-SP0",
+    "img_size": [
+      256,
+      256
+    ],
+    "warmup_iters": 30,
+    "timed_iters": 200,
+    "isolated_single_gpu": true,
+    "primary_precision": "bf16_amp_backbone_fp32_stn_svf",
+    "secondary_precision": "fp32",
+    "timestamp": "2026-12-28T07:26:10",
+    "disk_free_gb": {
+      "C": 3.36,
+      "F": 85.8
+    },
+    "gpu_telemetry_at_run": {
+      "pstate": "P0",
+      "clocks_gr_mhz": 1350,
+      "clocks_max_gr_mhz": 2100,
+      "clocks_mem_mhz": 7001,
+      "power_draw_w": 33.01,
+      "temperature_c": 53.7,
+      "background_gpu_util_pct": 13,
+      "background_vram_used_mib": 11817,
+      "vram_total_mib": 16384,
+      "background_contention_detected": true,
+      "note": "Non-swarm local user GPU app (audiocpp_cli.exe) occupied ~11.8 GiB VRAM / ~13% GPU during this benchmark pass, limiting GPU boost clock to ~1350 MHz and scaling absolute latencies ~1.6-2.0x higher with elevated SD vs prior idle RTX 3080 runs (~1.4 GiB bg VRAM). Exact parameter counts, peak PyTorch VRAM footprints, and same-session relative speedups remain valid; prior idle RTX 3080 FP32 latencies from master_results.csv are attached in 'idle_rtx3080_fp32_reference' for apples-to-apples cross-checking."
+    }
+  },
+  "models": {
+    "rb_v01_v31_seed42_ckpt": {
+      "exp_id": "rb_v01_v31_seed42_ckpt",
+      "display_name": "PhaseCycleDiff v3.1 (Ours)",
+      "kind": "proposed",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_v01_v31_seed42_ckpt\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "use_corr_volume": true,
+        "use_multiscale_pyramid": true,
+        "use_dual_band_gate": false,
+        "use_diffeomorphic_svf": true,
+        "fixed_smooth_sigma": 2.5,
+        "post_smooth_disp": true
+      },
+      "params": 7020515,
+      "params_m": 7.0205,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 108.325,
+      "latency_ms_std": 12.257,
+      "fps": 9.23,
+      "peak_vram_mib": 117.21,
+      "fp32_latency_ms_mean": 121.473,
+      "fp32_latency_ms_std": 26.987,
+      "bf16": {
+        "latency_ms_mean": 108.325,
+        "latency_ms_std": 12.257,
+        "latency_ms_median": 106.234,
+        "latency_ms_p95": 131.066,
+        "fps": 9.23,
+        "peak_vram_mib": 117.21,
+        "model_vram_mib": 55.75,
+        "activation_vram_mib": 61.46
+      },
+      "fp32": {
+        "latency_ms_mean": 121.473,
+        "latency_ms_std": 26.987,
+        "latency_ms_median": 114.639,
+        "latency_ms_p95": 176.354,
+        "fps": 8.23,
+        "peak_vram_mib": 111.19,
+        "model_vram_mib": 65.54,
+        "activation_vram_mib": 45.65
+      }
+    },
+    "rb_v02_v31_vel_only_sigma25": {
+      "exp_id": "rb_v02_v31_vel_only_sigma25",
+      "display_name": "PhaseCycleDiff v3.1 Vel-Only",
+      "kind": "proposed",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_v02_v31_vel_only_sigma25\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "use_corr_volume": true,
+        "use_multiscale_pyramid": true,
+        "use_dual_band_gate": false,
+        "use_diffeomorphic_svf": true,
+        "fixed_smooth_sigma": 2.5,
+        "post_smooth_disp": false
+      },
+      "params": 7020515,
+      "params_m": 7.0205,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 122.295,
+      "latency_ms_std": 18.726,
+      "fps": 8.18,
+      "peak_vram_mib": 118.34,
+      "fp32_latency_ms_mean": 98.3,
+      "fp32_latency_ms_std": 14.568,
+      "bf16": {
+        "latency_ms_mean": 122.295,
+        "latency_ms_std": 18.726,
+        "latency_ms_median": 121.182,
+        "latency_ms_p95": 153.088,
+        "fps": 8.18,
+        "peak_vram_mib": 118.34,
+        "model_vram_mib": 65.5,
+        "activation_vram_mib": 52.84
+      },
+      "fp32": {
+        "latency_ms_mean": 98.3,
+        "latency_ms_std": 14.568,
+        "latency_ms_median": 95.854,
+        "latency_ms_p95": 123.028,
+        "fps": 10.17,
+        "peak_vram_mib": 112.07,
+        "model_vram_mib": 66.17,
+        "activation_vram_mib": 45.9
+      }
+    },
+    "rb_v04_v31_nocorr": {
+      "exp_id": "rb_v04_v31_nocorr",
+      "display_name": "PhaseCycleDiff v3.1 No-Corr",
+      "kind": "proposed",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_v04_v31_nocorr\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "use_corr_volume": false,
+        "use_multiscale_pyramid": true,
+        "use_dual_band_gate": false,
+        "use_diffeomorphic_svf": true,
+        "fixed_smooth_sigma": 2.5,
+        "post_smooth_disp": true
+      },
+      "params": 6911648,
+      "params_m": 6.9116,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 90.944,
+      "latency_ms_std": 14.945,
+      "fps": 11.0,
+      "peak_vram_mib": 117.29,
+      "fp32_latency_ms_mean": 99.914,
+      "fp32_latency_ms_std": 27.64,
+      "bf16": {
+        "latency_ms_mean": 90.944,
+        "latency_ms_std": 14.945,
+        "latency_ms_median": 90.715,
+        "latency_ms_p95": 116.345,
+        "fps": 11.0,
+        "peak_vram_mib": 117.29,
+        "model_vram_mib": 64.66,
+        "activation_vram_mib": 52.63
+      },
+      "fp32": {
+        "latency_ms_mean": 99.914,
+        "latency_ms_std": 27.64,
+        "latency_ms_median": 95.29,
+        "latency_ms_p95": 145.654,
+        "fps": 10.01,
+        "peak_vram_mib": 107.86,
+        "model_vram_mib": 65.33,
+        "activation_vram_mib": 42.53
+      }
+    },
+    "s1_proposed_v3_unsup": {
+      "exp_id": "s1_proposed_v3_unsup",
+      "display_name": "PhaseCycleDiff v3 (Gate)",
+      "kind": "proposed",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\s1_proposed_v3_unsup\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "use_corr_volume": true,
+        "use_multiscale_pyramid": true,
+        "use_dual_band_gate": true,
+        "use_diffeomorphic_svf": true,
+        "fixed_smooth_sigma": 0.0
+      },
+      "params": 7034056,
+      "params_m": 7.0341,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 168.508,
+      "latency_ms_std": 37.031,
+      "fps": 5.93,
+      "peak_vram_mib": 164.4,
+      "fp32_latency_ms_mean": 132.184,
+      "fp32_latency_ms_std": 13.762,
+      "bf16": {
+        "latency_ms_mean": 168.508,
+        "latency_ms_std": 37.031,
+        "latency_ms_median": 161.611,
+        "latency_ms_p95": 232.419,
+        "fps": 5.93,
+        "peak_vram_mib": 164.4,
+        "model_vram_mib": 65.61,
+        "activation_vram_mib": 98.79
+      },
+      "fp32": {
+        "latency_ms_mean": 132.184,
+        "latency_ms_std": 13.762,
+        "latency_ms_median": 129.35,
+        "latency_ms_p95": 159.387,
+        "fps": 7.57,
+        "peak_vram_mib": 140.87,
+        "model_vram_mib": 66.27,
+        "activation_vram_mib": 74.59
+      }
+    },
+    "t2_w07_proposed_v31_weak": {
+      "exp_id": "t2_w07_proposed_v31_weak",
+      "display_name": "PhaseCycleDiff v3.1-W (Weak)",
+      "kind": "proposed",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\t2_w07_proposed_v31_weak\\checkpoints\\best_dice.pth.tar",
+      "verified_flags": {
+        "use_corr_volume": true,
+        "use_multiscale_pyramid": true,
+        "use_dual_band_gate": false,
+        "use_diffeomorphic_svf": true,
+        "fixed_smooth_sigma": 2.5
+      },
+      "params": 7020515,
+      "params_m": 7.0205,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 123.021,
+      "latency_ms_std": 21.245,
+      "fps": 8.13,
+      "peak_vram_mib": 118.34,
+      "fp32_latency_ms_mean": 111.866,
+      "fp32_latency_ms_std": 14.84,
+      "bf16": {
+        "latency_ms_mean": 123.021,
+        "latency_ms_std": 21.245,
+        "latency_ms_median": 121.043,
+        "latency_ms_p95": 161.384,
+        "fps": 8.13,
+        "peak_vram_mib": 118.34,
+        "model_vram_mib": 65.5,
+        "activation_vram_mib": 52.84
+      },
+      "fp32": {
+        "latency_ms_mean": 111.866,
+        "latency_ms_std": 14.84,
+        "latency_ms_median": 111.316,
+        "latency_ms_p95": 137.349,
+        "fps": 8.94,
+        "peak_vram_mib": 112.07,
+        "model_vram_mib": 66.17,
+        "activation_vram_mib": 45.9
+      }
+    },
+    "rb_b00_lapirn_ckpt": {
+      "exp_id": "rb_b00_lapirn_ckpt",
+      "display_name": "LapIRN-2D",
+      "kind": "deep_baseline",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b00_lapirn_ckpt\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "model_key": "LapIRN2D",
+        "model_kwargs": {}
+      },
+      "params": 2456886,
+      "params_m": 2.4569,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 19.185,
+      "latency_ms_std": 3.429,
+      "fps": 52.12,
+      "peak_vram_mib": 169.97,
+      "fp32_latency_ms_mean": 19.936,
+      "fp32_latency_ms_std": 2.437,
+      "bf16": {
+        "latency_ms_mean": 19.185,
+        "latency_ms_std": 3.429,
+        "latency_ms_median": 18.55,
+        "latency_ms_p95": 23.752,
+        "fps": 52.12,
+        "peak_vram_mib": 169.97,
+        "model_vram_mib": 30.7,
+        "activation_vram_mib": 139.27
+      },
+      "fp32": {
+        "latency_ms_mean": 19.936,
+        "latency_ms_std": 2.437,
+        "latency_ms_median": 19.563,
+        "latency_ms_p95": 23.99,
+        "fps": 50.16,
+        "peak_vram_mib": 163.61,
+        "model_vram_mib": 30.7,
+        "activation_vram_mib": 132.91
+      }
+    },
+    "rb_b01_lapirn_trans_sg": {
+      "exp_id": "rb_b01_lapirn_trans_sg",
+      "display_name": "LapIRN-2D + TransSG",
+      "kind": "deep_baseline",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b01_lapirn_trans_sg\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "model_key": "LapIRN2D",
+        "model_kwargs": {}
+      },
+      "params": 2456886,
+      "params_m": 2.4569,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 22.257,
+      "latency_ms_std": 3.98,
+      "fps": 44.93,
+      "peak_vram_mib": 169.97,
+      "fp32_latency_ms_mean": 22.305,
+      "fp32_latency_ms_std": 3.858,
+      "bf16": {
+        "latency_ms_mean": 22.257,
+        "latency_ms_std": 3.98,
+        "latency_ms_median": 21.566,
+        "latency_ms_p95": 28.277,
+        "fps": 44.93,
+        "peak_vram_mib": 169.97,
+        "model_vram_mib": 30.7,
+        "activation_vram_mib": 139.27
+      },
+      "fp32": {
+        "latency_ms_mean": 22.305,
+        "latency_ms_std": 3.858,
+        "latency_ms_median": 21.5,
+        "latency_ms_p95": 29.369,
+        "fps": 44.83,
+        "peak_vram_mib": 163.61,
+        "model_vram_mib": 30.7,
+        "activation_vram_mib": 132.91
+      }
+    },
+    "rb_b03_corrmlp_2d": {
+      "exp_id": "rb_b03_corrmlp_2d",
+      "display_name": "CorrMLP-2D",
+      "kind": "deep_baseline",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b03_corrmlp_2d\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "model_key": "CorrMLP2D",
+        "model_kwargs": {
+          "use_svf": true
+        }
+      },
+      "params": 4148720,
+      "params_m": 4.1487,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 56.009,
+      "latency_ms_std": 6.587,
+      "fps": 17.85,
+      "peak_vram_mib": 230.0,
+      "fp32_latency_ms_mean": 47.89,
+      "fp32_latency_ms_std": 8.093,
+      "bf16": {
+        "latency_ms_mean": 56.009,
+        "latency_ms_std": 6.587,
+        "latency_ms_median": 55.218,
+        "latency_ms_p95": 66.697,
+        "fps": 17.85,
+        "peak_vram_mib": 230.0,
+        "model_vram_mib": 46.37,
+        "activation_vram_mib": 183.63
+      },
+      "fp32": {
+        "latency_ms_mean": 47.89,
+        "latency_ms_std": 8.093,
+        "latency_ms_median": 47.768,
+        "latency_ms_p95": 62.881,
+        "fps": 20.88,
+        "peak_vram_mib": 236.55,
+        "model_vram_mib": 46.37,
+        "activation_vram_mib": 190.18
+      }
+    },
+    "rb_b04_corrmlp_trans_sg": {
+      "exp_id": "rb_b04_corrmlp_trans_sg",
+      "display_name": "CorrMLP-2D + TransSG",
+      "kind": "deep_baseline",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b04_corrmlp_trans_sg\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "model_key": "CorrMLP2D",
+        "model_kwargs": {
+          "use_svf": true
+        }
+      },
+      "params": 4148720,
+      "params_m": 4.1487,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 52.878,
+      "latency_ms_std": 9.686,
+      "fps": 18.91,
+      "peak_vram_mib": 230.0,
+      "fp32_latency_ms_mean": 42.382,
+      "fp32_latency_ms_std": 10.658,
+      "bf16": {
+        "latency_ms_mean": 52.878,
+        "latency_ms_std": 9.686,
+        "latency_ms_median": 50.48,
+        "latency_ms_p95": 73.114,
+        "fps": 18.91,
+        "peak_vram_mib": 230.0,
+        "model_vram_mib": 46.37,
+        "activation_vram_mib": 183.63
+      },
+      "fp32": {
+        "latency_ms_mean": 42.382,
+        "latency_ms_std": 10.658,
+        "latency_ms_median": 39.955,
+        "latency_ms_p95": 58.21,
+        "fps": 23.6,
+        "peak_vram_mib": 236.55,
+        "model_vram_mib": 46.37,
+        "activation_vram_mib": 190.18
+      }
+    },
+    "rb_b05_transmorph_strong": {
+      "exp_id": "rb_b05_transmorph_strong",
+      "display_name": "TransMorph-Small",
+      "kind": "tm2d",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b05_transmorph_strong\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "backbone": "basic",
+        "model_key": "TransMorph-Small",
+        "flow_smooth_sigma": 0.0
+      },
+      "params": 7776650,
+      "params_m": 7.7767,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 30.701,
+      "latency_ms_std": 3.195,
+      "fps": 32.57,
+      "peak_vram_mib": 179.21,
+      "fp32_latency_ms_mean": 33.688,
+      "fp32_latency_ms_std": 5.169,
+      "bf16": {
+        "latency_ms_mean": 30.701,
+        "latency_ms_std": 3.195,
+        "latency_ms_median": 30.862,
+        "latency_ms_p95": 36.107,
+        "fps": 32.57,
+        "peak_vram_mib": 179.21,
+        "model_vram_mib": 132.49,
+        "activation_vram_mib": 46.72
+      },
+      "fp32": {
+        "latency_ms_mean": 33.688,
+        "latency_ms_std": 5.169,
+        "latency_ms_median": 33.342,
+        "latency_ms_p95": 43.232,
+        "fps": 29.68,
+        "peak_vram_mib": 161.03,
+        "model_vram_mib": 132.49,
+        "activation_vram_mib": 28.53
+      }
+    },
+    "rb_b06_unet_seg_es": {
+      "exp_id": "rb_b06_unet_seg_es",
+      "display_name": "UNetSeg2D (Direct Seg)",
+      "kind": "unet_seg",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b06_unet_seg_es\\checkpoints\\best_dice.pth.tar",
+      "verified_flags": {
+        "channels": [
+          20,
+          40,
+          80,
+          128,
+          192
+        ],
+        "num_classes": 3
+      },
+      "params": 2029735,
+      "params_m": 2.0297,
+      "unit": "2_frames_sequential_ed_es (see single_frame for per-frame)",
+      "latency_ms_mean": 31.282,
+      "latency_ms_std": 5.234,
+      "fps": 31.97,
+      "peak_vram_mib": 74.5,
+      "fp32_latency_ms_mean": 21.474,
+      "fp32_latency_ms_std": 3.82,
+      "bf16_single_frame": {
+        "latency_ms_mean": 16.344,
+        "latency_ms_std": 4.134,
+        "latency_ms_median": 15.54,
+        "latency_ms_p95": 22.867,
+        "fps": 61.18,
+        "peak_vram_mib": 75.11,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 48.7
+      },
+      "fp32_single_frame": {
+        "latency_ms_mean": 14.967,
+        "latency_ms_std": 3.563,
+        "latency_ms_median": 14.316,
+        "latency_ms_p95": 21.374,
+        "fps": 66.81,
+        "peak_vram_mib": 70.87,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 44.46
+      },
+      "bf16_two_frame_seq": {
+        "latency_ms_mean": 31.282,
+        "latency_ms_std": 5.234,
+        "latency_ms_median": 30.061,
+        "latency_ms_p95": 41.483,
+        "fps": 31.97,
+        "peak_vram_mib": 74.5,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 48.09
+      },
+      "fp32_two_frame_seq": {
+        "latency_ms_mean": 21.474,
+        "latency_ms_std": 3.82,
+        "latency_ms_median": 21.001,
+        "latency_ms_p95": 28.796,
+        "fps": 46.57,
+        "peak_vram_mib": 71.62,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 45.21
+      },
+      "bf16_two_frame_batched": {
+        "latency_ms_mean": 11.806,
+        "latency_ms_std": 1.576,
+        "latency_ms_median": 11.583,
+        "latency_ms_p95": 14.627,
+        "fps": 84.7,
+        "peak_vram_mib": 118.5,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 92.09
+      },
+      "fp32_two_frame_batched": {
+        "latency_ms_mean": 11.316,
+        "latency_ms_std": 1.591,
+        "latency_ms_median": 11.12,
+        "latency_ms_p95": 14.299,
+        "fps": 88.37,
+        "peak_vram_mib": 113.79,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 87.38
+      }
+    }
+  },
+  "ordered_models": [
+    {
+      "exp_id": "rb_v01_v31_seed42_ckpt",
+      "display_name": "PhaseCycleDiff v3.1 (Ours)",
+      "kind": "proposed",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_v01_v31_seed42_ckpt\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "use_corr_volume": true,
+        "use_multiscale_pyramid": true,
+        "use_dual_band_gate": false,
+        "use_diffeomorphic_svf": true,
+        "fixed_smooth_sigma": 2.5,
+        "post_smooth_disp": true
+      },
+      "params": 7020515,
+      "params_m": 7.0205,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 108.325,
+      "latency_ms_std": 12.257,
+      "fps": 9.23,
+      "peak_vram_mib": 117.21,
+      "fp32_latency_ms_mean": 121.473,
+      "fp32_latency_ms_std": 26.987,
+      "bf16": {
+        "latency_ms_mean": 108.325,
+        "latency_ms_std": 12.257,
+        "latency_ms_median": 106.234,
+        "latency_ms_p95": 131.066,
+        "fps": 9.23,
+        "peak_vram_mib": 117.21,
+        "model_vram_mib": 55.75,
+        "activation_vram_mib": 61.46
+      },
+      "fp32": {
+        "latency_ms_mean": 121.473,
+        "latency_ms_std": 26.987,
+        "latency_ms_median": 114.639,
+        "latency_ms_p95": 176.354,
+        "fps": 8.23,
+        "peak_vram_mib": 111.19,
+        "model_vram_mib": 65.54,
+        "activation_vram_mib": 45.65
+      }
+    },
+    {
+      "exp_id": "rb_v02_v31_vel_only_sigma25",
+      "display_name": "PhaseCycleDiff v3.1 Vel-Only",
+      "kind": "proposed",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_v02_v31_vel_only_sigma25\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "use_corr_volume": true,
+        "use_multiscale_pyramid": true,
+        "use_dual_band_gate": false,
+        "use_diffeomorphic_svf": true,
+        "fixed_smooth_sigma": 2.5,
+        "post_smooth_disp": false
+      },
+      "params": 7020515,
+      "params_m": 7.0205,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 122.295,
+      "latency_ms_std": 18.726,
+      "fps": 8.18,
+      "peak_vram_mib": 118.34,
+      "fp32_latency_ms_mean": 98.3,
+      "fp32_latency_ms_std": 14.568,
+      "bf16": {
+        "latency_ms_mean": 122.295,
+        "latency_ms_std": 18.726,
+        "latency_ms_median": 121.182,
+        "latency_ms_p95": 153.088,
+        "fps": 8.18,
+        "peak_vram_mib": 118.34,
+        "model_vram_mib": 65.5,
+        "activation_vram_mib": 52.84
+      },
+      "fp32": {
+        "latency_ms_mean": 98.3,
+        "latency_ms_std": 14.568,
+        "latency_ms_median": 95.854,
+        "latency_ms_p95": 123.028,
+        "fps": 10.17,
+        "peak_vram_mib": 112.07,
+        "model_vram_mib": 66.17,
+        "activation_vram_mib": 45.9
+      }
+    },
+    {
+      "exp_id": "rb_v04_v31_nocorr",
+      "display_name": "PhaseCycleDiff v3.1 No-Corr",
+      "kind": "proposed",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_v04_v31_nocorr\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "use_corr_volume": false,
+        "use_multiscale_pyramid": true,
+        "use_dual_band_gate": false,
+        "use_diffeomorphic_svf": true,
+        "fixed_smooth_sigma": 2.5,
+        "post_smooth_disp": true
+      },
+      "params": 6911648,
+      "params_m": 6.9116,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 90.944,
+      "latency_ms_std": 14.945,
+      "fps": 11.0,
+      "peak_vram_mib": 117.29,
+      "fp32_latency_ms_mean": 99.914,
+      "fp32_latency_ms_std": 27.64,
+      "bf16": {
+        "latency_ms_mean": 90.944,
+        "latency_ms_std": 14.945,
+        "latency_ms_median": 90.715,
+        "latency_ms_p95": 116.345,
+        "fps": 11.0,
+        "peak_vram_mib": 117.29,
+        "model_vram_mib": 64.66,
+        "activation_vram_mib": 52.63
+      },
+      "fp32": {
+        "latency_ms_mean": 99.914,
+        "latency_ms_std": 27.64,
+        "latency_ms_median": 95.29,
+        "latency_ms_p95": 145.654,
+        "fps": 10.01,
+        "peak_vram_mib": 107.86,
+        "model_vram_mib": 65.33,
+        "activation_vram_mib": 42.53
+      }
+    },
+    {
+      "exp_id": "s1_proposed_v3_unsup",
+      "display_name": "PhaseCycleDiff v3 (Gate)",
+      "kind": "proposed",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\s1_proposed_v3_unsup\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "use_corr_volume": true,
+        "use_multiscale_pyramid": true,
+        "use_dual_band_gate": true,
+        "use_diffeomorphic_svf": true,
+        "fixed_smooth_sigma": 0.0
+      },
+      "params": 7034056,
+      "params_m": 7.0341,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 168.508,
+      "latency_ms_std": 37.031,
+      "fps": 5.93,
+      "peak_vram_mib": 164.4,
+      "fp32_latency_ms_mean": 132.184,
+      "fp32_latency_ms_std": 13.762,
+      "bf16": {
+        "latency_ms_mean": 168.508,
+        "latency_ms_std": 37.031,
+        "latency_ms_median": 161.611,
+        "latency_ms_p95": 232.419,
+        "fps": 5.93,
+        "peak_vram_mib": 164.4,
+        "model_vram_mib": 65.61,
+        "activation_vram_mib": 98.79
+      },
+      "fp32": {
+        "latency_ms_mean": 132.184,
+        "latency_ms_std": 13.762,
+        "latency_ms_median": 129.35,
+        "latency_ms_p95": 159.387,
+        "fps": 7.57,
+        "peak_vram_mib": 140.87,
+        "model_vram_mib": 66.27,
+        "activation_vram_mib": 74.59
+      }
+    },
+    {
+      "exp_id": "t2_w07_proposed_v31_weak",
+      "display_name": "PhaseCycleDiff v3.1-W (Weak)",
+      "kind": "proposed",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\t2_w07_proposed_v31_weak\\checkpoints\\best_dice.pth.tar",
+      "verified_flags": {
+        "use_corr_volume": true,
+        "use_multiscale_pyramid": true,
+        "use_dual_band_gate": false,
+        "use_diffeomorphic_svf": true,
+        "fixed_smooth_sigma": 2.5
+      },
+      "params": 7020515,
+      "params_m": 7.0205,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 123.021,
+      "latency_ms_std": 21.245,
+      "fps": 8.13,
+      "peak_vram_mib": 118.34,
+      "fp32_latency_ms_mean": 111.866,
+      "fp32_latency_ms_std": 14.84,
+      "bf16": {
+        "latency_ms_mean": 123.021,
+        "latency_ms_std": 21.245,
+        "latency_ms_median": 121.043,
+        "latency_ms_p95": 161.384,
+        "fps": 8.13,
+        "peak_vram_mib": 118.34,
+        "model_vram_mib": 65.5,
+        "activation_vram_mib": 52.84
+      },
+      "fp32": {
+        "latency_ms_mean": 111.866,
+        "latency_ms_std": 14.84,
+        "latency_ms_median": 111.316,
+        "latency_ms_p95": 137.349,
+        "fps": 8.94,
+        "peak_vram_mib": 112.07,
+        "model_vram_mib": 66.17,
+        "activation_vram_mib": 45.9
+      }
+    },
+    {
+      "exp_id": "rb_b00_lapirn_ckpt",
+      "display_name": "LapIRN-2D",
+      "kind": "deep_baseline",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b00_lapirn_ckpt\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "model_key": "LapIRN2D",
+        "model_kwargs": {}
+      },
+      "params": 2456886,
+      "params_m": 2.4569,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 19.185,
+      "latency_ms_std": 3.429,
+      "fps": 52.12,
+      "peak_vram_mib": 169.97,
+      "fp32_latency_ms_mean": 19.936,
+      "fp32_latency_ms_std": 2.437,
+      "bf16": {
+        "latency_ms_mean": 19.185,
+        "latency_ms_std": 3.429,
+        "latency_ms_median": 18.55,
+        "latency_ms_p95": 23.752,
+        "fps": 52.12,
+        "peak_vram_mib": 169.97,
+        "model_vram_mib": 30.7,
+        "activation_vram_mib": 139.27
+      },
+      "fp32": {
+        "latency_ms_mean": 19.936,
+        "latency_ms_std": 2.437,
+        "latency_ms_median": 19.563,
+        "latency_ms_p95": 23.99,
+        "fps": 50.16,
+        "peak_vram_mib": 163.61,
+        "model_vram_mib": 30.7,
+        "activation_vram_mib": 132.91
+      }
+    },
+    {
+      "exp_id": "rb_b01_lapirn_trans_sg",
+      "display_name": "LapIRN-2D + TransSG",
+      "kind": "deep_baseline",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b01_lapirn_trans_sg\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "model_key": "LapIRN2D",
+        "model_kwargs": {}
+      },
+      "params": 2456886,
+      "params_m": 2.4569,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 22.257,
+      "latency_ms_std": 3.98,
+      "fps": 44.93,
+      "peak_vram_mib": 169.97,
+      "fp32_latency_ms_mean": 22.305,
+      "fp32_latency_ms_std": 3.858,
+      "bf16": {
+        "latency_ms_mean": 22.257,
+        "latency_ms_std": 3.98,
+        "latency_ms_median": 21.566,
+        "latency_ms_p95": 28.277,
+        "fps": 44.93,
+        "peak_vram_mib": 169.97,
+        "model_vram_mib": 30.7,
+        "activation_vram_mib": 139.27
+      },
+      "fp32": {
+        "latency_ms_mean": 22.305,
+        "latency_ms_std": 3.858,
+        "latency_ms_median": 21.5,
+        "latency_ms_p95": 29.369,
+        "fps": 44.83,
+        "peak_vram_mib": 163.61,
+        "model_vram_mib": 30.7,
+        "activation_vram_mib": 132.91
+      }
+    },
+    {
+      "exp_id": "rb_b03_corrmlp_2d",
+      "display_name": "CorrMLP-2D",
+      "kind": "deep_baseline",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b03_corrmlp_2d\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "model_key": "CorrMLP2D",
+        "model_kwargs": {
+          "use_svf": true
+        }
+      },
+      "params": 4148720,
+      "params_m": 4.1487,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 56.009,
+      "latency_ms_std": 6.587,
+      "fps": 17.85,
+      "peak_vram_mib": 230.0,
+      "fp32_latency_ms_mean": 47.89,
+      "fp32_latency_ms_std": 8.093,
+      "bf16": {
+        "latency_ms_mean": 56.009,
+        "latency_ms_std": 6.587,
+        "latency_ms_median": 55.218,
+        "latency_ms_p95": 66.697,
+        "fps": 17.85,
+        "peak_vram_mib": 230.0,
+        "model_vram_mib": 46.37,
+        "activation_vram_mib": 183.63
+      },
+      "fp32": {
+        "latency_ms_mean": 47.89,
+        "latency_ms_std": 8.093,
+        "latency_ms_median": 47.768,
+        "latency_ms_p95": 62.881,
+        "fps": 20.88,
+        "peak_vram_mib": 236.55,
+        "model_vram_mib": 46.37,
+        "activation_vram_mib": 190.18
+      }
+    },
+    {
+      "exp_id": "rb_b04_corrmlp_trans_sg",
+      "display_name": "CorrMLP-2D + TransSG",
+      "kind": "deep_baseline",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b04_corrmlp_trans_sg\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "model_key": "CorrMLP2D",
+        "model_kwargs": {
+          "use_svf": true
+        }
+      },
+      "params": 4148720,
+      "params_m": 4.1487,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 52.878,
+      "latency_ms_std": 9.686,
+      "fps": 18.91,
+      "peak_vram_mib": 230.0,
+      "fp32_latency_ms_mean": 42.382,
+      "fp32_latency_ms_std": 10.658,
+      "bf16": {
+        "latency_ms_mean": 52.878,
+        "latency_ms_std": 9.686,
+        "latency_ms_median": 50.48,
+        "latency_ms_p95": 73.114,
+        "fps": 18.91,
+        "peak_vram_mib": 230.0,
+        "model_vram_mib": 46.37,
+        "activation_vram_mib": 183.63
+      },
+      "fp32": {
+        "latency_ms_mean": 42.382,
+        "latency_ms_std": 10.658,
+        "latency_ms_median": 39.955,
+        "latency_ms_p95": 58.21,
+        "fps": 23.6,
+        "peak_vram_mib": 236.55,
+        "model_vram_mib": 46.37,
+        "activation_vram_mib": 190.18
+      }
+    },
+    {
+      "exp_id": "rb_b05_transmorph_strong",
+      "display_name": "TransMorph-Small",
+      "kind": "tm2d",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b05_transmorph_strong\\checkpoints\\ep0020.pth.tar",
+      "verified_flags": {
+        "backbone": "basic",
+        "model_key": "TransMorph-Small",
+        "flow_smooth_sigma": 0.0
+      },
+      "params": 7776650,
+      "params_m": 7.7767,
+      "unit": "pair_1x1x256x256",
+      "latency_ms_mean": 30.701,
+      "latency_ms_std": 3.195,
+      "fps": 32.57,
+      "peak_vram_mib": 179.21,
+      "fp32_latency_ms_mean": 33.688,
+      "fp32_latency_ms_std": 5.169,
+      "bf16": {
+        "latency_ms_mean": 30.701,
+        "latency_ms_std": 3.195,
+        "latency_ms_median": 30.862,
+        "latency_ms_p95": 36.107,
+        "fps": 32.57,
+        "peak_vram_mib": 179.21,
+        "model_vram_mib": 132.49,
+        "activation_vram_mib": 46.72
+      },
+      "fp32": {
+        "latency_ms_mean": 33.688,
+        "latency_ms_std": 5.169,
+        "latency_ms_median": 33.342,
+        "latency_ms_p95": 43.232,
+        "fps": 29.68,
+        "peak_vram_mib": 161.03,
+        "model_vram_mib": 132.49,
+        "activation_vram_mib": 28.53
+      }
+    },
+    {
+      "exp_id": "rb_b06_unet_seg_es",
+      "display_name": "UNetSeg2D (Direct Seg)",
+      "kind": "unet_seg",
+      "checkpoint": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\results_registry\\rb_b06_unet_seg_es\\checkpoints\\best_dice.pth.tar",
+      "verified_flags": {
+        "channels": [
+          20,
+          40,
+          80,
+          128,
+          192
+        ],
+        "num_classes": 3
+      },
+      "params": 2029735,
+      "params_m": 2.0297,
+      "unit": "2_frames_sequential_ed_es (see single_frame for per-frame)",
+      "latency_ms_mean": 31.282,
+      "latency_ms_std": 5.234,
+      "fps": 31.97,
+      "peak_vram_mib": 74.5,
+      "fp32_latency_ms_mean": 21.474,
+      "fp32_latency_ms_std": 3.82,
+      "bf16_single_frame": {
+        "latency_ms_mean": 16.344,
+        "latency_ms_std": 4.134,
+        "latency_ms_median": 15.54,
+        "latency_ms_p95": 22.867,
+        "fps": 61.18,
+        "peak_vram_mib": 75.11,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 48.7
+      },
+      "fp32_single_frame": {
+        "latency_ms_mean": 14.967,
+        "latency_ms_std": 3.563,
+        "latency_ms_median": 14.316,
+        "latency_ms_p95": 21.374,
+        "fps": 66.81,
+        "peak_vram_mib": 70.87,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 44.46
+      },
+      "bf16_two_frame_seq": {
+        "latency_ms_mean": 31.282,
+        "latency_ms_std": 5.234,
+        "latency_ms_median": 30.061,
+        "latency_ms_p95": 41.483,
+        "fps": 31.97,
+        "peak_vram_mib": 74.5,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 48.09
+      },
+      "fp32_two_frame_seq": {
+        "latency_ms_mean": 21.474,
+        "latency_ms_std": 3.82,
+        "latency_ms_median": 21.001,
+        "latency_ms_p95": 28.796,
+        "fps": 46.57,
+        "peak_vram_mib": 71.62,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 45.21
+      },
+      "bf16_two_frame_batched": {
+        "latency_ms_mean": 11.806,
+        "latency_ms_std": 1.576,
+        "latency_ms_median": 11.583,
+        "latency_ms_p95": 14.627,
+        "fps": 84.7,
+        "peak_vram_mib": 118.5,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 92.09
+      },
+      "fp32_two_frame_batched": {
+        "latency_ms_mean": 11.316,
+        "latency_ms_std": 1.591,
+        "latency_ms_median": 11.12,
+        "latency_ms_p95": 14.299,
+        "fps": 88.37,
+        "peak_vram_mib": 113.79,
+        "model_vram_mib": 26.41,
+        "activation_vram_mib": 87.38
+      }
+    }
+  ],
+  "additional_table1_architectures": {
+    "VoxelMorph2D": {
+      "arch_id": "VoxelMorph2D",
+      "display_name": "VoxelMorph-2D",
+      "params": 2753106,
+      "params_m": 2.7531,
+      "latency_ms_mean": 5.543,
+      "latency_ms_std": 1.616,
+      "fps": 180.41,
+      "peak_vram_mib": 91.35,
+      "fp32_latency_ms_mean": 5.845,
+      "fp32_latency_ms_std": 2.388,
+      "bf16": {
+        "latency_ms_mean": 5.543,
+        "latency_ms_std": 1.616,
+        "latency_ms_median": 5.05,
+        "latency_ms_p95": 8.701,
+        "fps": 180.41,
+        "peak_vram_mib": 91.35,
+        "model_vram_mib": 21.69,
+        "activation_vram_mib": 69.65
+      },
+      "fp32": {
+        "latency_ms_mean": 5.845,
+        "latency_ms_std": 2.388,
+        "latency_ms_median": 5.247,
+        "latency_ms_p95": 10.01,
+        "fps": 171.09,
+        "peak_vram_mib": 77.69,
+        "model_vram_mib": 21.69,
+        "activation_vram_mib": 56.0
+      }
+    },
+    "VoxelMorphDiff2D": {
+      "arch_id": "VoxelMorphDiff2D",
+      "display_name": "VoxelMorph-Diff-2D",
+      "params": 2740132,
+      "params_m": 2.7401,
+      "latency_ms_mean": 12.456,
+      "latency_ms_std": 4.554,
+      "fps": 80.28,
+      "peak_vram_mib": 63.9,
+      "fp32_latency_ms_mean": 8.631,
+      "fp32_latency_ms_std": 2.056,
+      "bf16": {
+        "latency_ms_mean": 12.456,
+        "latency_ms_std": 4.554,
+        "latency_ms_median": 10.83,
+        "latency_ms_p95": 21.763,
+        "fps": 80.28,
+        "peak_vram_mib": 63.9,
+        "model_vram_mib": 21.89,
+        "activation_vram_mib": 42.01
+      },
+      "fp32": {
+        "latency_ms_mean": 8.631,
+        "latency_ms_std": 2.056,
+        "latency_ms_median": 8.314,
+        "latency_ms_p95": 11.879,
+        "fps": 115.86,
+        "peak_vram_mib": 58.14,
+        "model_vram_mib": 22.14,
+        "activation_vram_mib": 36.0
+      }
+    },
+    "TransMorphBSpl2D": {
+      "arch_id": "TransMorphBSpl2D",
+      "display_name": "TransMorph-BSpl-2D",
+      "params": 7754042,
+      "params_m": 7.754,
+      "latency_ms_mean": 37.11,
+      "latency_ms_std": 11.0,
+      "fps": 26.95,
+      "peak_vram_mib": 71.39,
+      "fp32_latency_ms_mean": 25.886,
+      "fp32_latency_ms_std": 3.926,
+      "bf16": {
+        "latency_ms_mean": 37.11,
+        "latency_ms_std": 11.0,
+        "latency_ms_median": 33.385,
+        "latency_ms_p95": 58.396,
+        "fps": 26.95,
+        "peak_vram_mib": 71.39,
+        "model_vram_mib": 41.79,
+        "activation_vram_mib": 29.6
+      },
+      "fp32": {
+        "latency_ms_mean": 25.886,
+        "latency_ms_std": 3.926,
+        "latency_ms_median": 25.533,
+        "latency_ms_p95": 32.225,
+        "fps": 38.63,
+        "peak_vram_mib": 58.13,
+        "model_vram_mib": 41.79,
+        "activation_vram_mib": 16.34
+      }
+    },
+    "TransMorphDiff-Small": {
+      "arch_id": "TransMorphDiff-Small",
+      "display_name": "TransMorphDiff-Small",
+      "params": 7760524,
+      "params_m": 7.7605,
+      "latency_ms_mean": 37.113,
+      "latency_ms_std": 5.609,
+      "fps": 26.94,
+      "peak_vram_mib": 71.93,
+      "fp32_latency_ms_mean": 35.55,
+      "fp32_latency_ms_std": 4.882,
+      "bf16": {
+        "latency_ms_mean": 37.113,
+        "latency_ms_std": 5.609,
+        "latency_ms_median": 36.136,
+        "latency_ms_p95": 48.061,
+        "fps": 26.94,
+        "peak_vram_mib": 71.93,
+        "model_vram_mib": 40.94,
+        "activation_vram_mib": 30.99
+      },
+      "fp32": {
+        "latency_ms_mean": 35.55,
+        "latency_ms_std": 4.882,
+        "latency_ms_median": 34.647,
+        "latency_ms_p95": 44.588,
+        "fps": 28.13,
+        "peak_vram_mib": 59.41,
+        "model_vram_mib": 41.44,
+        "activation_vram_mib": 17.97
+      }
+    }
+  },
+  "idle_rtx3080_fp32_reference": {
+    "t1_u06_voxelmorph": {
+      "params_m": 2.7531,
+      "idle_rtx3080_fp32_ms": 4.868,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "t1_u07_voxelmorph_diff": {
+      "params_m": 2.7401,
+      "idle_rtx3080_fp32_ms": 5.279,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "t1_u08_lapirn": {
+      "params_m": 2.4569,
+      "idle_rtx3080_fp32_ms": 12.835,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "t1_u09_transmorph_bspl": {
+      "params_m": 7.754,
+      "idle_rtx3080_fp32_ms": 16.847,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "t1_u10_transmorph_raw": {
+      "params_m": 7.7767,
+      "idle_rtx3080_fp32_ms": 17.714,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "t1_u11_transmorph_diff": {
+      "params_m": 7.7605,
+      "idle_rtx3080_fp32_ms": 22.611,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "s1_proposed_v3_unsup": {
+      "params_m": 7.0341,
+      "idle_rtx3080_fp32_ms": 64.453,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "rb_b00_lapirn_ckpt": {
+      "params_m": 2.4569,
+      "idle_rtx3080_fp32_ms": 14.585,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "rb_b01_lapirn_trans_sg": {
+      "params_m": 2.4569,
+      "idle_rtx3080_fp32_ms": 12.527,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "rb_b03_corrmlp_2d": {
+      "params_m": 4.1487,
+      "idle_rtx3080_fp32_ms": 25.857,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "rb_b04_corrmlp_trans_sg": {
+      "params_m": 4.1487,
+      "idle_rtx3080_fp32_ms": 28.004,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "rb_b05_transmorph_strong": {
+      "params_m": 7.7767,
+      "idle_rtx3080_fp32_ms": 18.011,
+      "source": "results_registry/master_results.csv (idle RTX 3080, ~1.4-1.7 GiB bg VRAM)"
+    },
+    "rb_b06_unet_seg_es": {
+      "params_m": 2.0297,
+      "idle_rtx3080_fp32_ms_per_frame": 6.598,
+      "idle_rtx3080_fp32_ms_2frames_est": 13.196,
+      "source": "results_registry/rb_b06_unet_seg_es/summary.json (idle RTX 3080)"
+    }
+  }
+}

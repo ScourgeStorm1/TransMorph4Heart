@@ -86,6 +86,9 @@ REQUIRED_CSV_ROW_COUNTS = [
     ("clinical_cases.csv", 16),
     ("camus_4ch/camus_4c_cases.csv", 200),
     ("camus_2ch/camus_4c_cases.csv", 200),
+    # Raw upstream evaluation preserves all 284 published CardiacUDC videos (568 pairs);
+    # `compile_routeB_tables.py` deterministically filters upstream bitwise-duplicate
+    # `Site_R_126/patient-90-4` to yield the strictly deduplicated N=283 (566 pairs) publication cohort.
     ("cardiacudc_eval/cardiacudc_cases.csv", 568),
     ("topo_audit/topo_audit_cases.csv", 64),
 ]
@@ -175,6 +178,8 @@ def validate_routeB_exp_dir(exp_dir: Path, exp_id: str) -> Tuple[List[str], Dict
         with open(p, "r", encoding="utf-8", newline="") as f:
             n_rows = max(0, sum(1 for _ in csv.reader(f)) - 1)
         if n_rows != expected_rows:
+            # Note: CardiacUDC raw eval retains all 284 videos (568 rows); deduplication to N=283
+            # (excluding upstream duplicate Site_R_126/patient-90-4) occurs in compile_routeB_tables.py.
             errs.append(f"CSV {rel} has {n_rows} rows != expected {expected_rows}")
 
     fig_dir = exp_dir / "figures"

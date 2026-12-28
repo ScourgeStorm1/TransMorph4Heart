@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\caption{Full-cohort clinical validation ($N=98$ unseen TED patients, pooled 5-fold CV) including direct EF against both GT masks and clinical \texttt{info.cfg} records, full-cycle composed closure folding disclosure, and honest endocardial perimeter-strain agreement.}
+\label{tab:clinical_p0_audit}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+Method & ES Prop $\uparrow$ & Cycle $\uparrow$ & Drift (mm) $\downarrow$ & Closure Fold ($>0$/98, Mean/Max\%) & EF$_{\mathrm{dir}}$ vs.\ GT (MAE/$r$) & EF$_{\mathrm{dir}}$ vs.\ cfg (MAE/$r$) & EF$_{\mathrm{seq}}$ GT/cfg $\downarrow$ & FAC$_{\mathrm{seq}}$ $\downarrow$ & PeriStrain$_{\mathrm{dir}}$ MAE (Bias, $r$) \\
+\midrule
+Identity & 0.6896 & 0.8216 & 0.00 & 0/98 (0.000/0.00) & 46.67 (--) & 43.40 (--) & 46.67/43.40 & 33.66 & 16.17 (+16.2, --) \\
+SITK DiffDemons & 0.8713 & 0.8869 & 5.84 & 98/98 (1.531/9.13) & 13.13 (0.550) & 12.42 (0.388) & 6.73/7.88 & 5.36 & 17.10 (+17.1, -0.075) \\
+DIS Flow & 0.8843 & 0.9090 & 3.67 & 51/98 (0.184/3.00) & 19.64 (0.454) & 16.67 (0.374) & 10.14/8.28 & 8.31 & 14.67 (+14.7, -0.113) \\
+VoxelMorph-Diff & 0.8239 & 0.8760 & 3.27 & 0/98 (0.000/0.00) & 31.72 (0.527) & 28.45 (0.410) & 15.33/11.98 & 13.67 & 15.66 (+15.7, 0.119) \\
+TransMorphDiff-Small & 0.8242 & 0.8732 & 3.30 & 98/98 (3.955/6.60) & 40.28 (0.369) & 37.01 (0.275) & 12.98/11.30 & 12.92 & 21.97 (+22.0, -0.094) \\
+LapIRN-2D & 0.8635 & 0.8897 & 4.24 & 96/98 (0.506/2.13) & 18.84 (0.604) & 15.65 (0.445) & 5.69/6.43 & 6.10 & 18.16 (+18.2, -0.222) \\
+PhaseCycleDiff v3 (Gate) & 0.8600 & 0.8831 & 4.54 & 98/98 (3.578/9.70) & 7.73 (0.808) & 7.82 (0.685) & 5.89/7.16 & 5.44 & 16.70 (+16.7, 0.379) \\
+PhaseCycleDiff v3.1 (Ours) & 0.8729 & 0.8925 & 4.52 & 80/98 (0.258/2.40) & 7.34 (0.817) & 7.69 (0.694) & 5.76/7.69 & 4.54 & 8.50 (+8.5, 0.515) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

@@ -1,0 +1,26 @@
+{
+  "fig1": [
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig1_framework.pdf",
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig1_framework.png"
+  ],
+  "fig2": [
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig2_plugin_pareto.pdf",
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig2_plugin_pareto.png"
+  ],
+  "fig3": [
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig3_causal_ablation.pdf",
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig3_causal_ablation.png"
+  ],
+  "fig4": [
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig4_cardiacudc_external.pdf",
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig4_cardiacudc_external.png"
+  ],
+  "fig5": [
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig5_ted_qualitative_stress.pdf",
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig5_ted_qualitative_stress.png"
+  ],
+  "fig6": [
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig6_clinical_bland_altman.pdf",
+    "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\paper_benchmark\\paper_outputs_routeB\\figures\\fig6_clinical_bland_altman.png"
+  ]
+}

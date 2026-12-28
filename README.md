@@ -1,106 +1,186 @@
-# TransMorph4Heart (2D Cardiac Ultrasound Registration)
+# PhaseCycleDiff & TransSG: Phase-Transitive Stop-Gradient Distillation and Band-Limited Multi-Scale Diffeomorphic Registration for 2D Echocardiography
 
-2D 心动图（TED / CAMUS）非刚性心脏运动配准与评测框架，基于上游 [TransMorph_Transformer_for_Medical_Image_Registration](https://github.com/junyuchen245/TransMorph_Transformer_for_Medical_Image_Registration) 改造并针对超声散斑、大形变收缩（ED↔ES）与拓扑保形（零折叠）做了完整重构与解耦。
+Official PyTorch implementation and reproducible benchmark suite for:
+
+> **Phase-Transitive Stop-Gradient Distillation and Band-Limited Multi-Scale Diffeomorphic Registration for 2D Echocardiography**  
+> Ruanhe Cheng  
+> *Manuscript submitted to Pattern Recognition (Elsevier)*
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](requirements.txt)
+[![PyTorch 2.1+](https://img.shields.io/badge/PyTorch-2.1%2B-orange.svg)](requirements.txt)
 
 ---
 
-## 目录结构（解耦后）
+## Overview
+
+Deformable cardiac motion estimation in 2D transthoracic echocardiography must simultaneously overcome severe acoustic speckle, large end-diastole to end-systole (ED-to-ES) ventricular contractions, strict anatomical topology preservation, and cross-vendor multi-center domain shift. This repository provides two complementary, fully unsupervised mechanisms validated across **101 controlled experiments** and **481 patients/videos** spanning two continents and three clinical cohorts (French TED, French CAMUS, and Chinese multi-center CardiacUDC):
+
+1. **Stop-Gradient Phase-Transitive Triplet Distillation (`TransSG`)**: An architecture-agnostic unsupervised training paradigm that samples ordered cardiac-phase triplets `(A, B, C)` from unlabeled cine sequences and distills composed short-stride deformations `sg[phi_AB o phi_BC]` into the long-range student `phi_AC` via masked Smooth-L1 (`beta=1`) supervision with **zero extra teacher-weight copy** (`28.1 MB` FP32 saved vs. EMA teacher).
+2. **Band-Limited Multi-Scale Correlation-SVF (`PhaseCycleDiff v3.1`)**: A 4-level Siamese Swin-FPN + L2 local correlation + FP32 scaling-and-squaring SVF (`T=7`) architecture regularized by a fixed `13x13` Gaussian low-pass filter (`sigma=2.5`, `-46.25 dB` response at Nyquist), achieving **0.000% 4-direction cardiac-foreground folding** on TED and **<=0.001%** (`0.000%` with Raw SSIM) on zero-shot cross-continent Chinese CardiacUDC.
+
+---
+
+## Key Benchmark Results
+
+All numbers below are programmatically compiled from raw evaluation logs (`RaFD/TransMorph2D/paper_benchmark/paper_outputs_routeB/routeB_master_stats.json` and `master_results_100runs.csv`).
+
+### 1. Model-Agnostic Plug-in `TransSG` Lift (Trained on 68 French TED Patients, Unsupervised)
+
+| Architecture / Variant | TED Canonical Dice (N=16) | TED ED->ES Dice | TED HD95 (mm) | TED EF MAE (GT) | CAMUS 4CH / 2CH (N=100) | China CardiacUDC 4-Ch (N=283) | 4-Dir Fold_FG (TED / CUDC) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| LapIRN-2D (Pairwise Base) | 0.8555 | 0.8003 | 5.57 | 21.27% | 0.8281 / 0.8242 | 0.8166 | 0.054% / 0.184% |
+| LapIRN-2D (Joint `reg=0.25, jac=5.0`) | 0.8509 | 0.7973 | 5.67 | 20.92% | 0.8233 / 0.8201 | 0.8128 | 1.165% / 0.883% |
+| **LapIRN-2D + TransSG** | **0.8809** (`p=7.63e-4`) | **0.8471** | **4.40** | **11.55%** | **0.8608 / 0.8504** | **0.8191** | 0.145% / 0.292% |
+| CorrMLP-2D (2D-SVF Adapt., Base) | 0.8733 | 0.8340 | 5.00 | 13.15% | 0.8594 / 0.8513 | 0.8453 | 0.023% / 0.182% |
+| CorrMLP-2D (Joint `reg=0.25, jac=5.0`) | 0.8698 | 0.8301 | 5.07 | 12.87% | 0.8544 / 0.8476 | 0.8410 | 0.629% / 1.246% |
+| **CorrMLP-2D (2D-SVF) + TransSG** | **0.8956** (`p=3.05e-4`) | **0.8703** | **4.18** | **6.63%** | **0.8879 / 0.8761** | **0.8572** (`p=1.02e-16`) | 0.047% / 0.224% |
+| PhaseCycleDiff v3.1 (No-Trans) | 0.8730 | 0.8315 | 5.05 | 12.89% | 0.8570 / 0.8495 | 0.8347 | 0.002% / 0.001% |
+| **PhaseCycleDiff v3.1 (Full, 3-seed)** | **0.8899 +/- 0.0007** | **0.8614 +/- 0.0014** | **4.28 +/- 0.03** | **7.51% +/- 0.49%** | **0.8808 / 0.8693** | **0.8565 +/- 0.0007** | **0.000% / <=0.001%** |
+| **PhaseCycleDiff v3.1 (Raw-SSIM, 1-seed)** | **0.8973** (`p=1.53e-4`) | **0.8706** | **4.07** | **6.83%** | **0.8863 / 0.8751** | **0.8585** (`p=1.95e-6`) | **0.000% / 0.000%** |
+
+### 2. Full-Cohort 5-Fold CV (`N=98` TED Patients) & Zero-Shot Multi-Center Transfer (`N=283` Chinese CardiacUDC)
+
+- **TED 5-Fold Cross-Validation (`N=98`, 392 pairs, zero patient overlap)**: `PhaseCycleDiff v3.1` achieves **`0.8955 +/- 0.0370` Dice**, **`4.16 mm` HD95**, **`0.000%` cardiac-foreground folding**, **`7.34%` Direct EF MAE vs. GT masks** (`r=0.817`) and **`7.69%` MAE vs. clinical `info.cfg` EF** (`r=0.694`), remaining significant on strict unexposed subsets (`N=84`: `0.8951`, `p_Holm=2.78e-4`; `N=68`: `0.8961`, `p_Holm=5.33e-3`).
+- **True Cross-Continent Multi-Center External Benchmark (Chinese CardiacUDC, `N=283` deduplicated videos across Philips/Hitachi hospitals, zero retraining from French GE Vivid E95 TED)**:
+  - `PhaseCycleDiff v3.1` (3-seed): **`0.8565` 4-Chamber Dice** (`Unseen LA/RA/RV: 0.8575`), **`12.36% +/- 0.16%` LV FAC MAE** (`seed42: 12.54%`), **`<=0.001%` 4-dir cardiac-foreground folding**.
+  - `PhaseCycleDiff v3.1 (Raw-SSIM)`: **`0.8585` 4-Chamber Dice**, **`0.000%` 4-dir folding**.
+  - Supervised direct segmentation reference (`UNetSeg2D`, trained on identical 68 French TED patients): collapses to **`0.1032` LV Dice**, **`48.62%` LV FAC MAE** (`283/283` valid videos), and **`N/A`** on unseen LA/RA/RV chambers.
+
+---
+
+## Repository Structure
 
 ```text
 TransMorph4Heart/
-├── prepare_TED.py                      # TED .mhd/.raw 预处理（各向同性重采样、物理间距 mm、ED/ES/MID 相位对 + 对齐多步长训练对、防患者泄漏划分）
-├── requirements.txt                    # 完整依赖清单
+├── LICENSE                                  # MIT License (Junyu Chen 2021; Ruanhe Cheng 2026)
+├── README.md                                # Project overview & reproduction guide
+├── requirements.txt                         # Minimal reproducible dependencies
+├── prepare_TED.py                           # TED (.mhd/.raw) isotropic resampling & canonical split prep
 └── RaFD/TransMorph2D/
-    ├── tm2d/                           # 核心解耦包（严格无环单向依赖）
-    │   ├── coords.py                   # FP32 坐标网格与 2D 空间变换、basic/diff 像素位移换算
-    │   ├── registry.py                 # 模型工厂与统一 RegistrationAdapter
-    │   ├── losses.py                   # 纯 2D 超声损失（SSIMMap2d / LNCC2d / SSIMLNCCLoss / BendingEnergy2d / JacobianDetLoss2d / InverseConsistencyLoss2d / 向量化 ROI 混合相似度）
-    │   ├── metrics.py                  # 严格评测指标（跳过缺失类别防虚高 Dice/HD95、物理间距 mm HD95/ASSD、像素空间 Jacobian/折叠率、双向逆一致误差 ICE）
-    │   ├── viz.py                      # 3×4 诊断可视化（修正 xy 轴 quiver、形变网格、LV/Myo 轮廓叠加）
-    │   ├── data.py                     # 兼容 moving_seg & moving_gt 的 Dataset、紧凑 uint8 内存缓存、EchoAugment2D、相位均衡采样
-    │   ├── io_utils.py                 # TeeLogger、Checkpoint 自动解析/保存、Cosine/Poly LR 调度、CSV/JSON 落盘
-    │   └── engine.py                   # train & infer 共用的双向训练与统一评估引擎
-    ├── models/                         # 网络定义（TransMorph / TransMorphDiff / configs / finite_differences）
-    ├── tests/test_transmorph2d.py      # 9 项数学/坐标/解耦/端到端单元与集成测试
-    ├── train_TransMorph.py             # 轻量训练 CLI 入口
-    ├── infer_TransMorph.py             # 轻量评估与推理 CLI 入口（支持 --identity 与自动读取训练配置）
-    └── {losses,metrics,utils}.py       # 向后兼容转发层
+    ├── README.md                            # 2D registration package documentation
+    ├── tm2d/                                # Core modular 2D registration package
+    │   ├── proposed/                        # PhaseCycleDiff v3/v3.1, Siamese Swin-FPN, L2 Corr, SVF, TransSG
+    │   ├── baselines/                       # VoxelMorph-2D, LapIRN-2D, CorrMLP-2D (2D-SVF), TransMorph-2D, Classical ITK/Flow
+    │   ├── coords.py                        # FP32 grids, spatial warper, velocity/displacement transforms
+    │   ├── losses.py                        # MIND-SSC, LNCC, SSIM, 1/s^3 Bending, Jacobian hinge, Pairwise IC, TransSG
+    │   ├── metrics.py                       # Multiclass Dice/HD95/ASSD, 1-dir & 4-dir discrete Jacobian (Liu IJCV'24), ICE
+    │   ├── data.py                          # Pair, triplet, and full-cycle datasets with ultrasound augmentation
+    │   └── engine.py                        # Unified training & evaluation engine
+    ├── paper_benchmark/                     # Complete Route B benchmark, statistics, and plotting scripts
+    │   ├── MASTER_PROTOCOL.md               # Experimental design & evaluation contract
+    │   ├── data_prep_5fold.py               # Stratified 5-fold CV, triplet, and full-cycle manifest builder
+    │   ├── data_prep_camus.py               # Same-center disjoint-patient CAMUS 4CH/2CH builder
+    │   ├── data_prep_cardiacudc.py          # Apache-2.0 MedOtter/CardiacUDC multi-center external builder
+    │   ├── run_suite.py                     # Unified benchmark runner (classical, deep, weak, 5-fold)
+    │   ├── run_unet_seg_baseline.py         # Direct segmentation reference (UNetSeg2D)
+    │   ├── clinical_eval.py                 # Full-cycle EF/FAC/strain, CAMUS, CardiacUDC, 4-dir topo & analytic inverse
+    │   ├── compile_routeB_tables.py         # Reproducible statistical compiler (Wilcoxon, Holm-Bonferroni, LaTeX/MD tables)
+    │   ├── plot_routeB_figures.py           # 300-DPI vector PDF figure generator (Figs. 1-6)
+    │   ├── fetch_official_bibtex.py         # Crossref / HAL / NeurIPS / OpenAlex official BibTeX verifier
+    │   ├── profile_rtx3080_latency.py       # Isolated single-GPU latency & peak VRAM profiler
+    │   └── paper_outputs_routeB/            # Compiled stats JSON, 100-run master CSV, 7 tables, 6 figures, audit ledgers
+    ├── tests/                               # Unit & integration tests (model, SVF, losses, baselines)
+    ├── train_TransMorph.py                  # Training CLI entrypoint
+    └── infer_TransMorph.py                  # Evaluation & visualization CLI entrypoint
 ```
 
 ---
 
-## 快速开始
+## Installation & Quick Verification
 
-### 1. 安装依赖
 ```bash
+git clone https://github.com/ScourgeStorm1/TransMorph4Heart.git
+cd TransMorph4Heart
+
+# Create a Python 3.10-3.12 environment and install dependencies
 pip install -r requirements.txt
-```
 
-### 2. 准备 TED 2D 心脏相位数据集
-> 原始 TED 数据包含 98 例 4CH 序列（像素间距各向异性 `dW=0.308mm, dH=0.154mm`，GT 为 3 类：`0=背景, 1=LV 心腔, 2=LV 心肌`）。
-
-```bash
-python prepare_TED.py \
-  --ted_root /path/to/TED/database \
-  --out_root /path/to/TED/TED_2D_phases \
-  --mode phases --target_size 256 256 --augment_train_strides 4 8 12 --seed 42
-```
-
-### 3. 运行单元测试
-```bash
-pytest -v RaFD/TransMorph2D/tests/test_transmorph2d.py
-```
-
-### 4. 训练（推荐配置）
-
-**方案 A：微分同胚 `TransMorphDiff-Small`（心脏 0.000% 折叠，综合 Dice 最优）**
-```bash
+# Run unit tests (architecture, SVF integration, losses, baselines)
 cd RaFD/TransMorph2D
-python train_TransMorph.py \
-  --train_dir /path/to/TED_2D_phases/train_pairs.jsonl \
-  --val_dir   /path/to/TED_2D_phases/val_pairs.jsonl \
-  --backbone diff --model_key TransMorphDiff-Small \
-  --balance_pair_types --sim_loss ssim_lncc \
-  --lambda_img 1.0 --lambda_dice 1.5 --lambda_reg 0.01 --lambda_ic 0.1 --lambda_jac 10.0 \
-  --aug --lr 3e-4 --lr_schedule cosine --epochs 10 --batch_size 16 \
-  --cache_ram --amp --val_interval 2 --val_by_pair_type --save_examples \
-  --exp_name exp04_diff_small_balanced
-```
-
-**方案 B：`TransMorph-Small` + 可微高斯流场平滑（`--flow_smooth_sigma 2.5`，HD95 最优）**
-```bash
-cd RaFD/TransMorph2D
-python train_TransMorph.py \
-  --train_dir /path/to/TED_2D_phases/train_pairs.jsonl \
-  --val_dir   /path/to/TED_2D_phases/val_pairs.jsonl \
-  --backbone basic --model_key TransMorph-Small --flow_smooth_sigma 2.5 \
-  --balance_pair_types --sim_loss ssim_lncc --reg_type bending \
-  --lambda_img 1.0 --lambda_dice 1.5 --lambda_reg 1.0 --lambda_ic 0.1 --lambda_jac 10.0 \
-  --aug --lr 3e-4 --lr_schedule cosine --epochs 10 --batch_size 16 \
-  --cache_ram --amp --val_interval 2 --val_by_pair_type --save_examples \
-  --exp_name exp03_smooth_flow_balanced
-```
-
-### 5. 独立测试集评估与可视化
-```bash
-cd RaFD/TransMorph2D
-# Identity 未配准基线
-python infer_TransMorph.py --identity --test_dir /path/to/TED_2D_phases/test_pairs.jsonl --out_dir Quantitative_Results_TED/identity --save_fig
-
-# 训练好的模型（自动检索 checkpoints/best_dice.pth.tar 并还原 backbone/model_key/sigma）
-python infer_TransMorph.py --test_dir /path/to/TED_2D_phases/test_pairs.jsonl --exp_dir experiments/exp04_diff_small_balanced --out_dir Quantitative_Results_TED/exp04_diff --save_fig
+pytest -q tests/test_proposed_v3.py tests/test_baselines.py
 ```
 
 ---
 
-## TED 4CH 独立测试集实测结果（16 例未见患者 / 64 对心脏相位）
+## Dataset Preparation (No Raw Patient Data Redistributed)
 
-所有模型均为 ~7.77M 参数（`Small` 档位），统一 10 epochs、RTX 3080 BF16+FP32 STN 实测，使用完全一致的严格测试口径（无缺失类虚高、真实物理间距 mm、像素空间 Jacobian）：
+All three datasets are publicly distributed by their original authors; this repository contains preprocessing scripts only:
 
-| 实验 | 架构 / 配方 | Overall Dice (LV / Myo) | `ed_to_es` Dice | `es_to_ed` Dice | HD95 (mm) | ASSD (mm) | Heart 折叠率 | `logJacStd` | ICE (px) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Exp 0** | Identity（未配准） | `0.7408` (`0.8086`/`0.6729`) | `0.6622` | `0.6622` | `7.69` | `3.82` | `0.000%` | `0.000` | `0.000` |
-| **Exp 1** | 原基线 (`SSIM + L2 Grad`) | `0.7764` (`0.8359`/`0.7170`) | `0.7054` | `0.7027` | `7.13` | `3.03` | `17.974%` | `2.978` | `0.786` |
-| **Exp 2** | `SSIM+LNCC + Bending + IC + Jac + Aug` | `0.7797` (`0.8364`/`0.7229`) | `0.7054` | `0.7091` | `7.01` | `3.06` | `6.258%` | `1.794` | `0.399` |
-| **Exp 3** | `TransMorph-Small` + SmoothFlow(`σ=2.5`) + 相位均衡 | `0.8891` (`0.9257`/`0.8524`) | `0.8529` | `0.8579` | **`4.15`** | `1.56` | `0.045%` | `0.308` | **`0.375`** |
-| **Exp 4** | **`TransMorphDiff-Small`** + 相位均衡（微分同胚） | **`0.8899`** (`0.9242`/`0.8555`) | **`0.8547`** | **`0.8610`** | `4.26` | **`1.55`** | **`0.000%`** | **`0.263`** | `0.421` |
+1. **TED (Temporal Echocardiography Dataset, 98 4CH patients — CREATIS / Painchaud et al., IEEE TMI 2022)**:
+   - Download directly from the official CREATIS repository and prepare canonical (`68/14/16`, seed 42) and stratified 5-fold (`N=98`) splits plus monotonic triplets:
+   ```bash
+   python prepare_TED.py \
+     --ted_root /path/to/TED/database \
+     --out_root /path/to/TED_2D_phases \
+     --mode phases --target_size 256 256 --augment_train_strides 4 8 12 --seed 42
+
+   python RaFD/TransMorph2D/paper_benchmark/data_prep_5fold.py \
+     --ted_root /path/to/TED/database \
+     --out_root /path/to/TED_2D_5fold
+   ```
+2. **CAMUS (Same-Center Disjoint-Patient 4CH & Unseen-View 2CH, `N=100` — CREATIS / Leclerc et al., IEEE TMI 2019)**:
+   - Download from the official CAMUS portal and run `RaFD/TransMorph2D/paper_benchmark/data_prep_camus.py` (automatically audits and removes TED patient overlap).
+3. **CardiacUDC (Multi-Center Chinese External Benchmark, `N=283` deduplicated videos — Yang et al., ICCV 2023; Apache-2.0 mirror `MedOtter/CardiacUDC`)**:
+   ```bash
+   python RaFD/TransMorph2D/paper_benchmark/data_prep_cardiacudc.py \
+     --out_dir /path/to/CardiacUDC_ext
+   ```
+   *(Raw evaluation runs over all 284 published videos; `compile_routeB_tables.py` deterministically filters the upstream bitwise-identical duplicate `Site_R_126/patient-90-4`, documented in `paper_outputs_routeB/cardiacudc_n283_video_ids.json`, to produce the `N=283` / `566`-pair external benchmark.)*
+
+---
+
+## Reproducing Experiments, Tables & Figures
+
+```bash
+cd RaFD/TransMorph2D
+
+# Train PhaseCycleDiff v3.1 (Pure Unsupervised + TransSG)
+python paper_benchmark/run_suite.py --exp_id rb_v01_v31_seed42_ckpt
+
+# Train CorrMLP-2D (2D-SVF Adaptation) + Plug-in TransSG
+python paper_benchmark/run_suite.py --exp_id rb_b04_corrmlp_trans_sg
+
+# Run clinical, CAMUS, CardiacUDC, and 4-dir topology / analytic inverse evaluations
+python paper_benchmark/clinical_eval.py --mode self_test
+
+# Recompile all 7 publication tables and 6 300-DPI vector PDF figures from registry outputs
+python paper_benchmark/compile_routeB_tables.py
+python paper_benchmark/plot_routeB_figures.py --dpi 300
+```
+
+---
+
+## Citation
+
+If you find this code or benchmark useful in your research, please cite our manuscript (BibTeX will be updated with DOI upon publication):
+
+```bibtex
+@article{cheng2026phasecyclediff,
+  author  = {Cheng, Ruanhe},
+  title   = {Phase-Transitive Stop-Gradient Distillation and Band-Limited Multi-Scale Diffeomorphic Registration for 2{D} Echocardiography},
+  journal = {Pattern Recognition (Under Review)},
+  year    = {2026},
+  url     = {https://github.com/ScourgeStorm1/TransMorph4Heart}
+}
+```
+
+### Upstream Attribution
+
+The legacy TransMorph baseline backbones in this repository originate from the official [TransMorph](https://github.com/junyuchen245/TransMorph_Transformer_for_Medical_Image_Registration) implementation:
+
+```bibtex
+@article{chen2022transmorph,
+  author  = {Chen, Junyu and Frey, Eric C. and He, Yufan and Segars, William P. and Li, Ye and Du, Yong},
+  title   = {{TransMorph}: Transformer for Unsupervised Medical Image Registration},
+  journal = {Medical Image Analysis},
+  volume  = {82},
+  pages   = {102615},
+  year    = {2022},
+  doi     = {10.1016/j.media.2022.102615}
+}
+```
+
+## Contact
+
+- **Ruanhe Cheng** — `chengruanhe@outlook.com` / `rchengai@connect.ust.hk`

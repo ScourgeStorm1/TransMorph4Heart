@@ -1,0 +1,896 @@
+{
+  "source_bib": "F:\\Project\\TransMorph\\TransMorph4Heart\\RaFD\\TransMorph2D\\overleaf_phasecyclediff\\references.bib",
+  "total_entries": 52,
+  "verified_count": 52,
+  "unverified_count": 0,
+  "unverified_keys": [],
+  "flag_check_keys": [],
+  "pure_ascii_verified": true,
+  "by_registry": {
+    "Crossref": 49,
+    "HAL-Official": 1,
+    "NeurIPS-Official": 1,
+    "OpenAlex-Official": 1
+  },
+  "entries": [
+    {
+      "key": "painchaud2022ted",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/tmi.2022.3173669",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2022",
+      "official_year": "2022",
+      "official_venue": "IEEE Transactions on Medical Imaging",
+      "changes_made": [],
+      "errata_notes": [],
+      "official_bibtex": "@article{painchaud2022ted,\n  author    = {Painchaud, Nathan and Duchateau, Nicolas and Bernard, Olivier and Jodoin, Pierre-Marc},\n  title     = {Echocardiography Segmentation With Enforced Temporal Consistency},\n  journal   = {IEEE Transactions on Medical Imaging},\n  volume    = {41},\n  number    = {10},\n  pages     = {2867--2878},\n  year      = {2022},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/tmi.2022.3173669}\n}"
+    },
+    {
+      "key": "leclerc2019camus",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/tmi.2019.2900516",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2019",
+      "official_year": "2019",
+      "official_venue": "IEEE Transactions on Medical Imaging",
+      "changes_made": [],
+      "errata_notes": [],
+      "official_bibtex": "@article{leclerc2019camus,\n  author    = {Leclerc, Sarah and Smistad, Erik and Pedrosa, Joao and Ostvik, Andreas and Cervenansky, Frederic and Espinosa, Florian and Espeland, Torvald and Berg, Erik Andreas Rye and Jodoin, Pierre-Marc and Grenier, Thomas and Lartizien, Carole and Dhooge, Jan and Lovstakken, Lasse and Bernard, Olivier},\n  title     = {Deep Learning for Segmentation Using an Open Large-Scale Dataset in {2D} Echocardiography},\n  journal   = {IEEE Transactions on Medical Imaging},\n  volume    = {38},\n  number    = {9},\n  pages     = {2198--2210},\n  year      = {2019},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/tmi.2019.2900516}\n}"
+    },
+    {
+      "key": "lang2015chamber",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.echo.2014.10.003",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2015",
+      "official_year": "2015",
+      "official_venue": "Journal of the American Society of Echocardiography",
+      "changes_made": [
+        "doi: '' -> '10.1016/j.echo.2014.10.003'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{lang2015chamber,\n  author    = {Lang, Roberto M. and Badano, Luigi P. and Mor-Avi, Victor and Afilalo, Jonathan and Armstrong, Anderson and Ernande, Laura and Flachskampf, Frank A. and Foster, Elyse and Goldstein, Steven A. and Kuznetsova, Tatiana and Lancellotti, Patrizio and Muraru, Denisa and Picard, Michael H. and Rietzschel, Ernst R. and Rudski, Lawrence and Spencer, Kirk T. and Tsang, Wendy and Voigt, Jens-Uwe},\n  title     = {Recommendations for Cardiac Chamber Quantification by Echocardiography in Adults: An Update from the {American Society of Echocardiography} and the {European Association of Cardiovascular Imaging}},\n  journal   = {Journal of the American Society of Echocardiography},\n  volume    = {28},\n  number    = {1},\n  pages     = {1--39.e14},\n  year      = {2015},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.echo.2014.10.003}\n}"
+    },
+    {
+      "key": "voigt2015ste",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.echo.2014.11.003",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2015",
+      "official_year": "2015",
+      "official_venue": "Journal of the American Society of Echocardiography",
+      "changes_made": [
+        "doi: '' -> '10.1016/j.echo.2014.11.003'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{voigt2015ste,\n  author    = {Voigt, Jens-Uwe and Pedrizzetti, Gianni and Lysyansky, Peter and Marwick, Tom H. and Houle, H{\\'e}l{\\`e}ne and Baumann, Rolf and Pedri, Stefano and Ito, Yasuhiro and Abe, Yasuhiko and Metz, Stephen and Song, Joo Hyun and Hamilton, Jamie and Sengupta, Partho P. and Kolias, Theodore J. and d'Hooge, Jan and Aurigemma, Gerard P. and Thomas, James D. and Badano, Luigi Paolo},\n  title     = {Definitions for a Common Standard for {2D} Speckle Tracking Echocardiography: Consensus Document of the {EACVI/ASE/Industry Task Force} to Standardize Deformation Imaging},\n  journal   = {Journal of the American Society of Echocardiography},\n  volume    = {28},\n  number    = {2},\n  pages     = {183--193},\n  year      = {2015},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.echo.2014.11.003}\n}"
+    },
+    {
+      "key": "burckhardt1978speckle",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/t-su.1978.30978",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "1978",
+      "official_year": "1978",
+      "official_venue": "IEEE Transactions on Sonics and Ultrasonics",
+      "changes_made": [
+        "doi: '' -> '10.1109/t-su.1978.30978'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{burckhardt1978speckle,\n  author    = {Burckhardt, Christoph B.},\n  title     = {Speckle in ultrasound B-mode scans},\n  journal   = {IEEE Transactions on Sonics and Ultrasonics},\n  volume    = {25},\n  number    = {1},\n  pages     = {1--6},\n  year      = {1978},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/t-su.1978.30978}\n}"
+    },
+    {
+      "key": "rueckert1999bspline",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/42.796284",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "1999",
+      "official_year": "1999",
+      "official_venue": "IEEE Transactions on Medical Imaging",
+      "changes_made": [
+        "doi: '' -> '10.1109/42.796284'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{rueckert1999bspline,\n  author    = {Rueckert, D. and Sonoda, L.I. and Hayes, C. and Hill, D.L.G. and Leach, M.O. and Hawkes, D.J.},\n  title     = {Nonrigid registration using free-form deformations: application to breast {MR} images},\n  journal   = {IEEE Transactions on Medical Imaging},\n  volume    = {18},\n  number    = {8},\n  pages     = {712--721},\n  year      = {1999},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/42.796284}\n}"
+    },
+    {
+      "key": "vercauteren2009demons",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.neuroimage.2008.10.040",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2009",
+      "official_year": "2009",
+      "official_venue": "NeuroImage",
+      "changes_made": [
+        "doi: '' -> '10.1016/j.neuroimage.2008.10.040'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{vercauteren2009demons,\n  author    = {Vercauteren, Tom and Pennec, Xavier and Perchant, Aymeric and Ayache, Nicholas},\n  title     = {Diffeomorphic demons: Efficient non-parametric image registration},\n  journal   = {NeuroImage},\n  volume    = {45},\n  number    = {1},\n  pages     = {S61--S72},\n  year      = {2009},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.neuroimage.2008.10.040}\n}"
+    },
+    {
+      "key": "arsigny2006logeuclidean",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/11866565_113",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2006",
+      "official_year": "2006",
+      "official_venue": "Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2006",
+      "changes_made": [
+        "doi: '' -> '10.1007/11866565_113'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{arsigny2006logeuclidean,\n  author    = {Arsigny, Vincent and Commowick, Olivier and Pennec, Xavier and Ayache, Nicholas},\n  title     = {A Log-Euclidean Framework for Statistics on Diffeomorphisms},\n  booktitle = {Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2006},\n  pages     = {924--931},\n  year      = {2006},\n  publisher = {Springer Berlin Heidelberg},\n  doi       = {10.1007/11866565_113}\n}"
+    },
+    {
+      "key": "farneback2003polynomial",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/3-540-45103-x_50",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2003",
+      "official_year": "2003",
+      "official_venue": "Image Analysis",
+      "changes_made": [
+        "doi: '' -> '10.1007/3-540-45103-x_50'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{farneback2003polynomial,\n  author    = {Farneb{\\\"a}ck, Gunnar},\n  title     = {Two-Frame Motion Estimation Based on Polynomial Expansion},\n  booktitle = {Image Analysis},\n  pages     = {363--370},\n  year      = {2003},\n  publisher = {Springer Berlin Heidelberg},\n  doi       = {10.1007/3-540-45103-x_50}\n}"
+    },
+    {
+      "key": "kroeger2016dis",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-319-46493-0_29",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2016",
+      "official_year": "2016",
+      "official_venue": "Computer Vision -- ECCV 2016",
+      "changes_made": [
+        "doi: '' -> '10.1007/978-3-319-46493-0_29'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{kroeger2016dis,\n  author    = {Kroeger, Till and Timofte, Radu and Dai, Dengxin and Van Gool, Luc},\n  title     = {Fast Optical Flow Using Dense Inverse Search},\n  booktitle = {Computer Vision -- ECCV 2016},\n  pages     = {471--488},\n  year      = {2016},\n  publisher = {Springer International Publishing},\n  doi       = {10.1007/978-3-319-46493-0_29}\n}"
+    },
+    {
+      "key": "jaderberg2015stn",
+      "status": "VERIFIED",
+      "official_source": "NeurIPS-Official",
+      "official_id": "proceedings.neurips.cc/2015/33ceb07bf4eeb3da587e268d663aba1a",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2015",
+      "official_year": "2015",
+      "official_venue": "Advances in Neural Information Processing Systems",
+      "changes_made": [],
+      "errata_notes": [
+        "Normalized author capitalization from official NeurIPS BibTeX",
+        "Retained print pagination 2017--2025 (official NeurIPS .bib leaves pages empty)"
+      ],
+      "official_bibtex": "@inproceedings{jaderberg2015stn,\n  author    = {Jaderberg, Max and Simonyan, Karen and Zisserman, Andrew and Kavukcuoglu, Koray},\n  title     = {Spatial Transformer Networks},\n  booktitle = {Advances in Neural Information Processing Systems},\n  volume    = {28},\n  pages     = {2017--2025},\n  year      = {2015},\n  publisher = {Curran Associates, Inc.}\n}"
+    },
+    {
+      "key": "balakrishnan2019voxelmorph",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/tmi.2019.2897538",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2019",
+      "official_year": "2019",
+      "official_venue": "IEEE Transactions on Medical Imaging",
+      "changes_made": [
+        "doi: '' -> '10.1109/tmi.2019.2897538'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{balakrishnan2019voxelmorph,\n  author    = {Balakrishnan, Guha and Zhao, Amy and Sabuncu, Mert R. and Guttag, John and Dalca, Adrian V.},\n  title     = {{VoxelMorph}: A Learning Framework for Deformable Medical Image Registration},\n  journal   = {IEEE Transactions on Medical Imaging},\n  volume    = {38},\n  number    = {8},\n  pages     = {1788--1800},\n  year      = {2019},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/tmi.2019.2897538}\n}"
+    },
+    {
+      "key": "dalca2019probabilistic",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.media.2019.07.006",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2019",
+      "official_year": "2019",
+      "official_venue": "Medical Image Analysis",
+      "changes_made": [
+        "doi: '' -> '10.1016/j.media.2019.07.006'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{dalca2019probabilistic,\n  author    = {Dalca, Adrian V. and Balakrishnan, Guha and Guttag, John and Sabuncu, Mert R.},\n  title     = {Unsupervised learning of probabilistic diffeomorphic registration for images and surfaces},\n  journal   = {Medical Image Analysis},\n  volume    = {57},\n  pages     = {226--236},\n  year      = {2019},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.media.2019.07.006}\n}"
+    },
+    {
+      "key": "mok2020lapirn",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-030-59716-0_21",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2020",
+      "official_year": "2020",
+      "official_venue": "Medical Image Computing and Computer Assisted Intervention -- MICCAI 2020",
+      "changes_made": [
+        "doi: '' -> '10.1007/978-3-030-59716-0_21'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{mok2020lapirn,\n  author    = {Mok, Tony C. W. and Chung, Albert C. S.},\n  title     = {Large Deformation Diffeomorphic Image Registration with {Laplacian} Pyramid Networks},\n  booktitle = {Medical Image Computing and Computer Assisted Intervention -- MICCAI 2020},\n  pages     = {211--221},\n  year      = {2020},\n  publisher = {Springer International Publishing},\n  doi       = {10.1007/978-3-030-59716-0_21}\n}"
+    },
+    {
+      "key": "mok2020symnet",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/cvpr42600.2020.00470",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2020",
+      "official_year": "2020",
+      "official_venue": "2020 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "changes_made": [
+        "doi: '' -> '10.1109/cvpr42600.2020.00470'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{mok2020symnet,\n  author    = {Mok, Tony C.W. and Chung, Albert C.S.},\n  title     = {Fast Symmetric Diffeomorphic Image Registration with Convolutional Neural Networks},\n  booktitle = {2020 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},\n  pages     = {4643--4652},\n  year      = {2020},\n  publisher = {IEEE},\n  doi       = {10.1109/cvpr42600.2020.00470}\n}"
+    },
+    {
+      "key": "chen2022transmorph",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.media.2022.102615",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2022",
+      "official_year": "2022",
+      "official_venue": "Medical Image Analysis",
+      "changes_made": [
+        "doi: '' -> '10.1016/j.media.2022.102615'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{chen2022transmorph,\n  author    = {Chen, Junyu and Frey, Eric C. and He, Yufan and Segars, William P. and Li, Ye and Du, Yong},\n  title     = {{TransMorph}: Transformer for unsupervised medical image registration},\n  journal   = {Medical Image Analysis},\n  volume    = {82},\n  pages     = {102615},\n  year      = {2022},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.media.2022.102615}\n}"
+    },
+    {
+      "key": "chen2025survey",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.media.2024.103385",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2025",
+      "official_year": "2025",
+      "official_venue": "Medical Image Analysis",
+      "changes_made": [
+        "doi: '' -> '10.1016/j.media.2024.103385'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{chen2025survey,\n  author    = {Chen, Junyu and Liu, Yihao and Wei, Shuwen and Bian, Zhangxing and Subramanian, Shalini and Carass, Aaron and Prince, Jerry L. and Du, Yong},\n  title     = {A survey on deep learning in medical image registration: New technologies, uncertainty, evaluation metrics, and beyond},\n  journal   = {Medical Image Analysis},\n  volume    = {100},\n  pages     = {103385},\n  year      = {2025},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.media.2024.103385}\n}"
+    },
+    {
+      "key": "hering2023learn2reg",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/tmi.2022.3213983",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2023",
+      "official_year": "2023",
+      "official_venue": "IEEE Transactions on Medical Imaging",
+      "changes_made": [
+        "doi: '' -> '10.1109/tmi.2022.3213983'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{hering2023learn2reg,\n  author    = {Hering, Alessa and Hansen, Lasse and Mok, Tony C. W. and Chung, Albert C. S. and Siebert, Hanna and Hager, Stephanie and Lange, Annkristin and Kuckertz, Sven and Heldmann, Stefan and Shao, Wei and Vesal, Sulaiman and Rusu, Mirabela and Sonn, Geoffrey and Estienne, Theo and Vakalopoulou, Maria and Han, Luyi and Huang, Yunzhi and Yap, Pew-Thian and Brudfors, Mikael and Balbastre, Yael and Joutard, Samuel and Modat, Marc and Lifshitz, Gal and Raviv, Dan and Lv, Jinxin and Li, Qiang and Jaouen, Vincent and Visvikis, Dimitris and Fourcade, Constance and Rubeaux, Mathieu and Pan, Wentao and Xu, Zhe and Jian, Bailiang and De Benetti, Francesca and Wodzinski, Marek and Gunnarsson, Niklas and Sjolund, Jens and Grzech, Daniel and Qiu, Huaqi and Li, Zeju and Thorley, Alexander and Duan, Jinming and Grosbrohmer, Christoph and Hoopes, Andrew and Reinertsen, Ingerid and Xiao, Yiming and Landman, Bennett and Huo, Yuankai and Murphy, Keelin and Lessmann, Nikolas and van Ginneken, Bram and Dalca, Adrian V. and Heinrich, Mattias P.},\n  title     = {{Learn2Reg}: Comprehensive Multi-Task Medical Image Registration Challenge, Dataset and Evaluation in the Era of Deep Learning},\n  journal   = {IEEE Transactions on Medical Imaging},\n  volume    = {42},\n  number    = {3},\n  pages     = {697--712},\n  year      = {2023},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/tmi.2022.3213983}\n}"
+    },
+    {
+      "key": "liu2021swin",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/iccv48922.2021.00986",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2021",
+      "official_year": "2021",
+      "official_venue": "2021 IEEE/CVF International Conference on Computer Vision (ICCV)",
+      "changes_made": [
+        "pages: '10012--10022' -> '9992--10002'",
+        "doi: '' -> '10.1109/iccv48922.2021.00986'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{liu2021swin,\n  author    = {Liu, Ze and Lin, Yutong and Cao, Yue and Hu, Han and Wei, Yixuan and Zhang, Zheng and Lin, Stephen and Guo, Baining},\n  title     = {{Swin Transformer}: Hierarchical Vision Transformer using Shifted Windows},\n  booktitle = {2021 IEEE/CVF International Conference on Computer Vision (ICCV)},\n  pages     = {9992--10002},\n  year      = {2021},\n  publisher = {IEEE},\n  doi       = {10.1109/iccv48922.2021.00986}\n}"
+    },
+    {
+      "key": "sun2018pwcnet",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/cvpr.2018.00931",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2018",
+      "official_year": "2018",
+      "official_venue": "2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+      "changes_made": [
+        "doi: '' -> '10.1109/cvpr.2018.00931'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{sun2018pwcnet,\n  author    = {Sun, Deqing and Yang, Xiaodong and Liu, Ming-Yu and Kautz, Jan},\n  title     = {{PWC-Net}: {CNNs} for Optical Flow Using Pyramid, Warping, and Cost Volume},\n  booktitle = {2018 IEEE/CVF Conference on Computer Vision and Pattern Recognition},\n  pages     = {8934--8943},\n  year      = {2018},\n  publisher = {IEEE},\n  doi       = {10.1109/cvpr.2018.00931}\n}"
+    },
+    {
+      "key": "teed2020raft",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-030-58536-5_24",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2020",
+      "official_year": "2020",
+      "official_venue": "Computer Vision -- ECCV 2020",
+      "changes_made": [
+        "doi: '' -> '10.1007/978-3-030-58536-5_24'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{teed2020raft,\n  author    = {Teed, Zachary and Deng, Jia},\n  title     = {{RAFT}: Recurrent All-Pairs Field Transforms for Optical Flow},\n  booktitle = {Computer Vision -- ECCV 2020},\n  pages     = {402--419},\n  year      = {2020},\n  publisher = {Springer International Publishing},\n  doi       = {10.1007/978-3-030-58536-5_24}\n}"
+    },
+    {
+      "key": "wang2023modet",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-031-43999-5_70",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2023",
+      "official_year": "2023",
+      "official_venue": "Medical Image Computing and Computer Assisted Intervention -- MICCAI 2023",
+      "changes_made": [
+        "doi: '' -> '10.1007/978-3-031-43999-5_70'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{wang2023modet,\n  author    = {Wang, Haiqiao and Ni, Dong and Wang, Yi},\n  title     = {{ModeT}: Learning Deformable Image Registration via Motion Decomposition Transformer},\n  booktitle = {Medical Image Computing and Computer Assisted Intervention -- MICCAI 2023},\n  pages     = {740--749},\n  year      = {2023},\n  publisher = {Springer Nature Switzerland},\n  doi       = {10.1007/978-3-031-43999-5_70}\n}"
+    },
+    {
+      "key": "meng2024corrmlp",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/cvpr52733.2024.00921",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2024",
+      "official_year": "2024",
+      "official_venue": "2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "changes_made": [
+        "doi: '' -> '10.1109/cvpr52733.2024.00921'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{meng2024corrmlp,\n  author    = {Meng, Mingyuan and Feng, Dagan and Bi, Lei and Kim, Jinman},\n  title     = {Correlation-aware Coarse-to-fine {MLPs} for Deformable Medical Image Registration},\n  booktitle = {2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},\n  pages     = {9645--9654},\n  year      = {2024},\n  publisher = {IEEE},\n  doi       = {10.1109/cvpr52733.2024.00921}\n}"
+    },
+    {
+      "key": "chen2024transmatch",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/tmi.2023.3288136",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2024",
+      "official_year": "2024",
+      "official_venue": "IEEE Transactions on Medical Imaging",
+      "changes_made": [],
+      "errata_notes": [],
+      "official_bibtex": "@article{chen2024transmatch,\n  author    = {Chen, Zeyuan and Zheng, Yuanjie and Gee, James C.},\n  title     = {{TransMatch}: A Transformer-Based Multilevel Dual-Stream Feature Matching Network for Unsupervised Deformable Image Registration},\n  journal   = {IEEE Transactions on Medical Imaging},\n  volume    = {43},\n  number    = {1},\n  pages     = {15--27},\n  year      = {2024},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/tmi.2023.3288136}\n}"
+    },
+    {
+      "key": "heinrich2012mind",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.media.2012.05.008",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2012",
+      "official_year": "2012",
+      "official_venue": "Medical Image Analysis",
+      "changes_made": [
+        "doi: '' -> '10.1016/j.media.2012.05.008'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{heinrich2012mind,\n  author    = {Heinrich, Mattias P. and Jenkinson, Mark and Bhushan, Manav and Matin, Tahreema and Gleeson, Fergus V. and Brady, Sir Michael and Schnabel, Julia A.},\n  title     = {{MIND}: Modality independent neighbourhood descriptor for multi-modal deformable registration},\n  journal   = {Medical Image Analysis},\n  volume    = {16},\n  number    = {7},\n  pages     = {1423--1435},\n  year      = {2012},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.media.2012.05.008}\n}"
+    },
+    {
+      "key": "heinrich2013ssc",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-642-40811-3_24",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2013",
+      "official_year": "2013",
+      "official_venue": "Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2013",
+      "changes_made": [
+        "doi: '' -> '10.1007/978-3-642-40811-3_24'"
+      ],
+      "errata_notes": [
+        "Corrected Springer Crossref metadata typo ('Advanced Information Systems Engineering') via PubMed PMID:24505665"
+      ],
+      "official_bibtex": "@inproceedings{heinrich2013ssc,\n  author    = {Heinrich, Mattias Paul and Jenkinson, Mark and Papie{\\.z}, Bartlomiej W. and Brady, Sir Michael and Schnabel, Julia A.},\n  title     = {Towards Realtime Multimodal Fusion for Image-Guided Interventions Using Self-similarities},\n  booktitle = {Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2013},\n  series    = {Lecture Notes in Computer Science},\n  volume    = {8149},\n  pages     = {187--194},\n  year      = {2013},\n  publisher = {Springer Berlin Heidelberg},\n  doi       = {10.1007/978-3-642-40811-3_24}\n}"
+    },
+    {
+      "key": "wang2004ssim",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/tip.2003.819861",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2004",
+      "official_year": "2004",
+      "official_venue": "IEEE Transactions on Image Processing",
+      "changes_made": [
+        "doi: '' -> '10.1109/tip.2003.819861'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{wang2004ssim,\n  author    = {Zhou Wang and Bovik, A.C. and Sheikh, H.R. and Simoncelli, E.P.},\n  title     = {Image quality assessment: from error visibility to structural similarity},\n  journal   = {IEEE Transactions on Image Processing},\n  volume    = {13},\n  number    = {4},\n  pages     = {600--612},\n  year      = {2004},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/tip.2003.819861}\n}"
+    },
+    {
+      "key": "kim2021cyclemorph",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.media.2021.102036",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2021",
+      "official_year": "2021",
+      "official_venue": "Medical Image Analysis",
+      "changes_made": [],
+      "errata_notes": [],
+      "official_bibtex": "@article{kim2021cyclemorph,\n  author    = {Kim, Boah and Kim, Dong Hwan and Park, Seong Ho and Kim, Jieun and Lee, June-Goo and Ye, Jong Chul},\n  title     = {{CycleMorph}: Cycle consistent unsupervised deformable image registration},\n  journal   = {Medical Image Analysis},\n  volume    = {71},\n  pages     = {102036},\n  year      = {2021},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.media.2021.102036}\n}"
+    },
+    {
+      "key": "greer2021icon",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/iccv48922.2021.00338",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2021",
+      "official_year": "2021",
+      "official_venue": "2021 IEEE/CVF International Conference on Computer Vision (ICCV)",
+      "changes_made": [
+        "pages: '3396--3405' -> '3376--3385'",
+        "doi: '' -> '10.1109/iccv48922.2021.00338'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{greer2021icon,\n  author    = {Greer, Hastings and Kwitt, Roland and Vialard, Francois-Xavier and Niethammer, Marc},\n  title     = {{ICON}: Learning Regular Maps Through Inverse Consistency},\n  booktitle = {2021 IEEE/CVF International Conference on Computer Vision (ICCV)},\n  pages     = {3376--3385},\n  year      = {2021},\n  publisher = {IEEE},\n  doi       = {10.1109/iccv48922.2021.00338}\n}"
+    },
+    {
+      "key": "tian2023gradicon",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/cvpr52729.2023.01734",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2023",
+      "official_year": "2023",
+      "official_venue": "2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "changes_made": [
+        "doi: '' -> '10.1109/cvpr52729.2023.01734'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{tian2023gradicon,\n  author    = {Tian, Lin and Greer, Hastings and Vialard, Fran{\\c{c}}ois-Xavier and Kwitt, Roland and Est{\\'e}par, Ra{\\'u}l San Jos{\\'e} and Rushmore, Richard Jarrett and Makris, Nikolaos and Bouix, Sylvain and Niethammer, Marc},\n  title     = {{GradICON}: Approximate Diffeomorphisms via Gradient Inverse Consistency},\n  booktitle = {2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},\n  pages     = {18084--18094},\n  year      = {2023},\n  publisher = {IEEE},\n  doi       = {10.1109/cvpr52729.2023.01734}\n}"
+    },
+    {
+      "key": "ostvik2021echo",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/tmi.2021.3054566",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2021",
+      "official_year": "2021",
+      "official_venue": "IEEE Transactions on Medical Imaging",
+      "changes_made": [
+        "doi: '' -> '10.1109/tmi.2021.3054566'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{ostvik2021echo,\n  author    = {Ostvik, Andreas and Salte, Ivar Mjaland and Smistad, Erik and Nguyen, Thuy Mi and Melichova, Daniela and Brunvand, Harald and Haugaa, Kristina and Edvardsen, Thor and Grenne, Bjornar and Lovstakken, Lasse},\n  title     = {Myocardial Function Imaging in Echocardiography Using Deep Learning},\n  journal   = {IEEE Transactions on Medical Imaging},\n  volume    = {40},\n  number    = {5},\n  pages     = {1340--1351},\n  year      = {2021},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/tmi.2021.3054566}\n}"
+    },
+    {
+      "key": "salte2021strain",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.jcmg.2021.04.018",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2021",
+      "official_year": "2021",
+      "official_venue": "JACC: Cardiovascular Imaging",
+      "changes_made": [
+        "doi: '' -> '10.1016/j.jcmg.2021.04.018'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{salte2021strain,\n  author    = {Salte, Ivar M. and {\\O}stvik, Andreas and Smistad, Erik and Melichova, Daniela and Nguyen, Thuy Mi and Karlsen, Sigve and Brunvand, Harald and Haugaa, Kristina H. and Edvardsen, Thor and Lovstakken, Lasse and Grenne, Bj{\\o}rnar},\n  title     = {Artificial Intelligence for Automatic Measurement of Left Ventricular Strain in Echocardiography},\n  journal   = {JACC: Cardiovascular Imaging},\n  volume    = {14},\n  number    = {10},\n  pages     = {1918--1928},\n  year      = {2021},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.jcmg.2021.04.018}\n}"
+    },
+    {
+      "key": "evain2022echo",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/tmi.2022.3151606",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2022",
+      "official_year": "2022",
+      "official_venue": "IEEE Transactions on Medical Imaging",
+      "changes_made": [
+        "doi: '' -> '10.1109/tmi.2022.3151606'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{evain2022echo,\n  author    = {Evain, Ewan and Sun, Yunyun and Faraz, Khuram and Garcia, Damien and Saloux, Eric and Gerber, Bernhard L. and De Craene, Mathieu and Bernard, Olivier},\n  title     = {Motion Estimation by Deep Learning in {2D} Echocardiography: Synthetic Dataset and Validation},\n  journal   = {IEEE Transactions on Medical Imaging},\n  volume    = {41},\n  number    = {8},\n  pages     = {1911--1924},\n  year      = {2022},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/tmi.2022.3151606}\n}"
+    },
+    {
+      "key": "azad2024echotracker",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-031-72083-3_60",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2024",
+      "official_year": "2024",
+      "official_venue": "Medical Image Computing and Computer Assisted Intervention -- MICCAI 2024",
+      "changes_made": [],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{azad2024echotracker,\n  author    = {Azad, Md Abulkalam and Chernyshov, Artem and Nyberg, John and Tveten, Ingrid and Lovstakken, Lasse and Dalen, H{\\aa}vard and Grenne, Bj{\\o}rnar and {\\O}stvik, Andreas},\n  title     = {{EchoTracker}: Advancing Myocardial Point Tracking in Echocardiography},\n  booktitle = {Medical Image Computing and Computer Assisted Intervention -- MICCAI 2024},\n  pages     = {645--655},\n  year      = {2024},\n  publisher = {Springer Nature Switzerland},\n  doi       = {10.1007/978-3-031-72083-3_60}\n}"
+    },
+    {
+      "key": "ta2024multitask",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/tmi.2024.3355383",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2024",
+      "official_year": "2024",
+      "official_venue": "IEEE Transactions on Medical Imaging",
+      "changes_made": [
+        "doi: '' -> '10.1109/tmi.2024.3355383'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{ta2024multitask,\n  author    = {Ta, Kevinminh and Ahn, Shawn S. and Thorn, Stephanie L. and Stendahl, John C. and Zhang, Xiaoran and Langdon, Jonathan and Staib, Lawrence H. and Sinusas, Albert J. and Duncan, James S.},\n  title     = {Multi-Task Learning for Motion Analysis and Segmentation in {3D} Echocardiography},\n  journal   = {IEEE Transactions on Medical Imaging},\n  volume    = {43},\n  number    = {5},\n  pages     = {2010--2020},\n  year      = {2024},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/tmi.2024.3355383}\n}"
+    },
+    {
+      "key": "qin2018joint",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-030-00934-2_53",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2018",
+      "official_year": "2018",
+      "official_venue": "Medical Image Computing and Computer Assisted Intervention -- MICCAI 2018",
+      "changes_made": [
+        "doi: '' -> '10.1007/978-3-030-00934-2_53'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{qin2018joint,\n  author    = {Qin, Chen and Bai, Wenjia and Schlemper, Jo and Petersen, Steffen E. and Piechnik, Stefan K. and Neubauer, Stefan and Rueckert, Daniel},\n  title     = {Joint Learning of Motion Estimation and Segmentation for Cardiac {MR} Image Sequences},\n  booktitle = {Medical Image Computing and Computer Assisted Intervention -- MICCAI 2018},\n  pages     = {472--480},\n  year      = {2018},\n  publisher = {Springer International Publishing},\n  doi       = {10.1007/978-3-030-00934-2_53}\n}"
+    },
+    {
+      "key": "yu2020motionpyramid",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-030-59725-2_42",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2020",
+      "official_year": "2020",
+      "official_venue": "Medical Image Computing and Computer Assisted Intervention -- MICCAI 2020",
+      "changes_made": [
+        "doi: '' -> '10.1007/978-3-030-59725-2_42'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{yu2020motionpyramid,\n  author    = {Yu, Hanchao and Chen, Xiao and Shi, Humphrey and Chen, Terrence and Huang, Thomas S. and Sun, Shanhui},\n  title     = {Motion Pyramid Networks for Accurate and Efficient Cardiac Motion Estimation},\n  booktitle = {Medical Image Computing and Computer Assisted Intervention -- MICCAI 2020},\n  pages     = {436--446},\n  year      = {2020},\n  publisher = {Springer International Publishing},\n  doi       = {10.1007/978-3-030-59725-2_42}\n}"
+    },
+    {
+      "key": "ye2021deeptag",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/cvpr46437.2021.00718",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2021",
+      "official_year": "2021",
+      "official_venue": "2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)",
+      "changes_made": [
+        "pages: '7261--7271' -> '7257--7267'",
+        "doi: '' -> '10.1109/cvpr46437.2021.00718'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{ye2021deeptag,\n  author    = {Ye, Meng and Kanski, Mikael and Yang, Dong and Chang, Qi and Yan, Zhennan and Huang, Qiaoying and Axel, Leon and Metaxas, Dimitris},\n  title     = {{DeepTag}: An Unsupervised Deep Learning Method for Motion Tracking on Cardiac Tagging Magnetic Resonance Images},\n  booktitle = {2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},\n  pages     = {7257--7267},\n  year      = {2021},\n  publisher = {IEEE},\n  doi       = {10.1109/cvpr46437.2021.00718}\n}"
+    },
+    {
+      "key": "wilcoxon1945",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.2307/3001968",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "1945",
+      "official_year": "1945",
+      "official_venue": "Biometrics Bulletin",
+      "changes_made": [
+        "pages: '80--83' -> '80'",
+        "doi: '' -> '10.2307/3001968'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{wilcoxon1945,\n  author    = {Wilcoxon, Frank},\n  title     = {Individual Comparisons by Ranking Methods},\n  journal   = {Biometrics Bulletin},\n  volume    = {1},\n  number    = {6},\n  pages     = {80},\n  year      = {1945},\n  publisher = {JSTOR},\n  doi       = {10.2307/3001968}\n}"
+    },
+    {
+      "key": "holm1979",
+      "status": "VERIFIED",
+      "official_source": "OpenAlex-Official",
+      "official_id": "openalex:W2121044470 (JSTOR:4615733)",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "1979",
+      "official_year": "1979",
+      "official_venue": "Scandinavian Journal of Statistics",
+      "changes_made": [],
+      "errata_notes": [],
+      "official_bibtex": "@article{holm1979,\n  author    = {Holm, Sture},\n  title     = {A Simple Sequentially Rejective Multiple Test Procedure},\n  journal   = {Scandinavian Journal of Statistics},\n  volume    = {6},\n  number    = {2},\n  pages     = {65--70},\n  year      = {1979},\n  url       = {https://www.jstor.org/stable/4615733}\n}"
+    },
+    {
+      "key": "bland1986",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/s0140-6736(86)90837-8",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "1986",
+      "official_year": "1986",
+      "official_venue": "The Lancet",
+      "changes_made": [
+        "doi: '' -> '10.1016/s0140-6736(86)90837-8'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{bland1986,\n  author    = {Martin Bland, J. and Altman, DouglasG.},\n  title     = {STATISTICAL METHODS FOR ASSESSING AGREEMENT BETWEEN TWO METHODS OF CLINICAL MEASUREMENT},\n  journal   = {The Lancet},\n  volume    = {327},\n  number    = {8476},\n  pages     = {307--310},\n  year      = {1986},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/s0140-6736(86)90837-8}\n}"
+    },
+    {
+      "key": "shrout1979icc",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1037/0033-2909.86.2.420",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "1979",
+      "official_year": "1979",
+      "official_venue": "Psychological Bulletin",
+      "changes_made": [
+        "doi: '' -> '10.1037/0033-2909.86.2.420'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{shrout1979icc,\n  author    = {Shrout, Patrick E. and Fleiss, Joseph L.},\n  title     = {Intraclass correlations: Uses in assessing rater reliability},\n  journal   = {Psychological Bulletin},\n  volume    = {86},\n  number    = {2},\n  pages     = {420--428},\n  year      = {1979},\n  publisher = {American Psychological Association (APA)},\n  doi       = {10.1037/0033-2909.86.2.420}\n}"
+    },
+    {
+      "key": "yang2023graphecho",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/iccv51070.2023.01091",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2023",
+      "official_year": "2023",
+      "official_venue": "2023 IEEE/CVF International Conference on Computer Vision (ICCV)",
+      "changes_made": [
+        "pages: '11878--11887' -> '11844--11853'",
+        "doi: '' -> '10.1109/iccv51070.2023.01091'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{yang2023graphecho,\n  author    = {Yang, Jiewen and Ding, Xinpeng and Zheng, Ziyang and Xu, Xiaowei and Li, Xiaomeng},\n  title     = {{GraphEcho}: Graph-Driven Unsupervised Domain Adaptation for Echocardiogram Video Segmentation},\n  booktitle = {2023 IEEE/CVF International Conference on Computer Vision (ICCV)},\n  pages     = {11844--11853},\n  year      = {2023},\n  publisher = {IEEE},\n  doi       = {10.1109/iccv51070.2023.01091}\n}"
+    },
+    {
+      "key": "liu2024jacobian",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/s11263-024-02047-1",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2024",
+      "official_year": "2024",
+      "official_venue": "International Journal of Computer Vision",
+      "changes_made": [
+        "doi: '' -> '10.1007/s11263-024-02047-1'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{liu2024jacobian,\n  author    = {Liu, Yihao and Chen, Junyu and Wei, Shuwen and Carass, Aaron and Prince, Jerry},\n  title     = {On Finite Difference {Jacobian} Computation in Deformable Image Registration},\n  journal   = {International Journal of Computer Vision},\n  volume    = {132},\n  number    = {9},\n  pages     = {3678--3688},\n  year      = {2024},\n  publisher = {Springer Science and Business Media LLC},\n  doi       = {10.1007/s11263-024-02047-1}\n}"
+    },
+    {
+      "key": "xiao2026triangular",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-032-37261-1_8",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2026",
+      "official_year": "2026",
+      "official_venue": "Computer Vision -- ECCV 2026",
+      "changes_made": [
+        "doi: '' -> '10.1007/978-3-032-37261-1_8'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{xiao2026triangular,\n  author    = {Xiao, Yi and Coronel, Carlos Rodriguez and Zhan, Jing and Oskouie, Haniyeh Ehsani and Wong, Alex and Lao, Dong},\n  title     = {Triangular Consistency as a Universal Constraint for Learning Optical Flow},\n  booktitle = {Computer Vision -- ECCV 2026},\n  pages     = {114--133},\n  year      = {2026},\n  publisher = {Springer Nature Switzerland},\n  doi       = {10.1007/978-3-032-37261-1_8}\n}"
+    },
+    {
+      "key": "hasan2025dlir",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.compbiomed.2025.109719",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2025",
+      "official_year": "2025",
+      "official_venue": "Computers in Biology and Medicine",
+      "changes_made": [
+        "doi: '' -> '10.1016/j.compbiomed.2025.109719'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{hasan2025dlir,\n  author    = {Hasan, Md. Kamrul and Zhu, Haobo and Yang, Guang and Yap, Choon Hwai},\n  title     = {Deep learning image registration for cardiac motion estimation in adult and fetal echocardiography via a focus on anatomic plausibility and texture quality of warped image},\n  journal   = {Computers in Biology and Medicine},\n  volume    = {187},\n  pages     = {109719},\n  year      = {2025},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.compbiomed.2025.109719}\n}"
+    },
+    {
+      "key": "ronneberger2015unet",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-319-24574-4_28",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2015",
+      "official_year": "2015",
+      "official_venue": "Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2015",
+      "changes_made": [
+        "doi: '' -> '10.1007/978-3-319-24574-4_28'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{ronneberger2015unet,\n  author    = {Ronneberger, Olaf and Fischer, Philipp and Brox, Thomas},\n  title     = {{U-Net}: Convolutional Networks for Biomedical Image Segmentation},\n  booktitle = {Medical Image Computing and Computer-Assisted Intervention -- MICCAI 2015},\n  pages     = {234--241},\n  year      = {2015},\n  publisher = {Springer International Publishing},\n  doi       = {10.1007/978-3-319-24574-4_28}\n}"
+    },
+    {
+      "key": "marquezsosa2026tricon",
+      "status": "VERIFIED",
+      "official_source": "HAL-Official",
+      "official_id": "hal-05728043",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2026",
+      "official_year": "2026",
+      "official_venue": "Thoracic Image Analysis Workshop, MICCAI 2026",
+      "changes_made": [],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{marquezsosa2026tricon,\n  author    = {Marquez-Sosa, Maria and Saillard, {\\'E}mile and Basarab, Adrian and Sdika, Micha{\\\"e}l},\n  title     = {{TrICON}: Learning Diffeomorphic Lung {CT} Registration through Triplet Consistency},\n  booktitle = {Thoracic Image Analysis Workshop, MICCAI 2026},\n  year      = {2026},\n  address   = {Strasbourg, France},\n  url       = {https://hal.science/hal-05728043}\n}"
+    },
+    {
+      "key": "jiang2026contimorph",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1016/j.media.2026.104187",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2026",
+      "official_year": "2026",
+      "official_venue": "Medical Image Analysis",
+      "changes_made": [
+        "doi: '' -> '10.1016/j.media.2026.104187'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{jiang2026contimorph,\n  author    = {Jiang, Mingfeng and Ruan, Xiaowei and Zheng, Luyan and Zhang, Xiaolin and Zheng, Yuan and Yu, Chengjin and Ruan, Dongsheng and Liu, Huafeng},\n  title     = {{ContiMorph}: An unsupervised learning framework for cardiac motion tracking with time-continuous diffeomorphism},\n  journal   = {Medical Image Analysis},\n  volume    = {113},\n  pages     = {104187},\n  year      = {2026},\n  publisher = {Elsevier BV},\n  doi       = {10.1016/j.media.2026.104187}\n}"
+    },
+    {
+      "key": "yang2024gptrack",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.52202/079017-1098",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2024",
+      "official_year": "2024",
+      "official_venue": "Advances in Neural Information Processing Systems 37",
+      "changes_made": [
+        "pages: '' -> '34800--34823'",
+        "doi: '' -> '10.52202/079017-1098'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{yang2024gptrack,\n  author    = {Yang, Jiewen and Lin, Yiqun and Pu, Bin and Li, Xiaomeng},\n  title     = {Bidirectional Recurrence for Cardiac Motion Tracking with {Gaussian} Process Latent Coding},\n  booktitle = {Advances in Neural Information Processing Systems 37},\n  series    = {NeurIPS 2024},\n  pages     = {34800--34823},\n  year      = {2024},\n  publisher = {Neural Information Processing Systems Foundation, Inc. (NeurIPS)},\n  doi       = {10.52202/079017-1098}\n}"
+    },
+    {
+      "key": "jia2026fouriernetplus",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1109/tnnls.2026.3688245",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2026",
+      "official_year": "2026",
+      "official_venue": "IEEE Transactions on Neural Networks and Learning Systems",
+      "changes_made": [
+        "doi: '' -> '10.1109/tnnls.2026.3688245'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@article{jia2026fouriernetplus,\n  author    = {Jia, Xi and Thorley, Alexander and Gomez, Alberto and Lu, Wenqi and Kotecha, Dipak and Frangi, Alejandro F. and Duan, Jinming},\n  title     = {{Fourier-Net+}: Band-Limited Spatial Representation for Efficient Medical Image Registration},\n  journal   = {IEEE Transactions on Neural Networks and Learning Systems},\n  volume    = {37},\n  number    = {10},\n  pages     = {5712--5726},\n  year      = {2026},\n  publisher = {Institute of Electrical and Electronics Engineers (IEEE)},\n  doi       = {10.1109/tnnls.2026.3688245}\n}"
+    },
+    {
+      "key": "azad2026echotracker2",
+      "status": "VERIFIED",
+      "official_source": "Crossref",
+      "official_id": "10.1007/978-3-032-38186-6_6",
+      "title_sim": 1.0,
+      "authors_match": true,
+      "year_match": true,
+      "orig_year": "2026",
+      "official_year": "2026",
+      "official_venue": "Medical Image Computing and Computer Assisted Intervention -- MICCAI 2026",
+      "changes_made": [
+        "doi: '' -> '10.1007/978-3-032-38186-6_6'"
+      ],
+      "errata_notes": [],
+      "official_bibtex": "@inproceedings{azad2026echotracker2,\n  author    = {Azad, Md Abulkalam and Holmstr{\\o}m, Vegard and Nyberg, John and Lovstakken, Lasse and Dalen, H{\\aa}vard and Grenne, Bj{\\o}rnar and {\\O}stvik, Andreas},\n  title     = {{EchoTracker2}: Enhancing Myocardial Point Tracking by Modeling Local Motion},\n  booktitle = {Medical Image Computing and Computer Assisted Intervention -- MICCAI 2026},\n  pages     = {55--65},\n  year      = {2026},\n  publisher = {Springer Nature Switzerland},\n  doi       = {10.1007/978-3-032-38186-6_6}\n}"
+    }
+  ]
+}

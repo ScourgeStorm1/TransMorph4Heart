@@ -1,0 +1,24 @@
+\begin{table*}[t]
+\centering
+\caption{Complete causal ablation on promoted PhaseCycleDiff v3.1 (all variants trained on identical A100 hardware, budget, and seed=42; 3-seed stability across seeds 42/123/2025: TED $0.8899\pm0.0007$, CardiacUDC $0.8565\pm0.0007$, 0.000\% TED / $\le 0.001\%$ CardiacUDC 4-dir cardiac-foreground ROI fold). For \texttt{No-SVF} (\texttt{rb\_v09}), Inv$_H$ is marked -- (N/A; negated-displacement residual 1.858~px is not an analytic inverse; bidirectional ICE$_H$ is 0.609 vs.\ 0.635~px for \texttt{rb\_v01}). Significance vs.\ \texttt{rb\_v01}: exact paired Wilcoxon, Holm--Bonferroni ($^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$). Legacy dual-band gate ablation (\texttt{t3\_a00/a04/a06}: 0.8804--0.8818 vs.\ fixed $\sigma=2.5$ \texttt{t3\_a05}: 0.8883) motivated promoting fixed $\sigma=2.5$.}
+\label{tab:v31_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+Variant & TED Dice $\uparrow$ & ED$\rightarrow$ES $\uparrow$ & HD95 (mm) $\downarrow$ & Fold$_{\mathrm{FG}}$ 4d (\%) $\downarrow$ & Inv$_H$ (px) & EF$_{\mathrm{dir}}$ MAE $\downarrow$ & CAMUS 4CH/2CH $\uparrow$ & CUDC 4-Ch $\uparrow$ & CUDC F4d$_{\mathrm{FG}}$ (\%) $\downarrow$ \\
+\midrule
+PhaseCycleDiff v3.1 (Full, seed=42) & 0.8897 & 0.8611 & 4.28 & 0.0000 & 0.562 & 7.97 & 0.8801/0.8690 & 0.8558 & 0.001 \\
+w/o Transitive Triplets ($\lambda$\_trans=0) & 0.8730$^{**}$ & 0.8315 & 5.05 & 0.0024 & 0.807 & 12.89 & 0.8570/0.8495 & 0.8347$^{***}$ & 0.001 \\
+Extra-Pairs (Matched Frames/Fwd) & 0.8742$^{*}$ & 0.8352 & 5.03 & 0.0013 & 0.831 & 11.46 & 0.8588/0.8505 & 0.8325$^{***}$ & 0.002 \\
+w/o Short-Stride StopGrad (detach=False) & 0.8802$^{**}$ & 0.8459 & 4.65 & 0.0000 & 0.513 & 10.70 & 0.8682/0.8591 & 0.8340$^{***}$ & 0.000 \\
+Xiao-Inspired EMA Target (0.99, eval) & 0.8874 & 0.8562 & 4.48 & 0.0000 & 0.598 & 8.46 & 0.8762/0.8670 & 0.8556 & 0.002 \\
+w/o Diffeomorphic SVF (Real C$\rightarrow$A Loop) & 0.8890 & 0.8596 & 4.35 & 0.0057 & -- & 7.48 & 0.8793/0.8700 & 0.8582$^{**}$ & 0.065 \\
+Vel-Only Approx. Analytic Inverse (post\_smooth=False) & 0.8811$^{***}$ & 0.8507 & 4.53 & 0.0117 & 0.339 & 7.59 & 0.8724/0.8647 & 0.8507$^{***}$ & 0.027 \\
+w/o L2 Local Correlation Volume & 0.8886 & 0.8603 & 4.33 & 0.0000 & 0.532 & 7.92 & 0.8765/0.8683 & 0.8443$^{***}$ & 0.000 \\
+Raw SSIM (Single-Seed Simplified) & 0.8973$^{**}$ & 0.8706 & 4.07 & 0.0000 & 0.591 & 6.83 & 0.8863/0.8751 & 0.8585$^{***}$ & 0.000 \\
+Gaussian LPF $\sigma$=1.0 & 0.8806$^{***}$ & 0.8499 & 4.57 & 0.0102 & 0.340 & 7.57 & 0.8724/0.8637 & 0.8516$^{***}$ & 0.028 \\
+Gaussian LPF $\sigma$=3.5 & 0.8951$^{**}$ & 0.8666 & 4.14 & 0.0000 & 0.717 & 7.83 & 0.8848/0.8731 & 0.8572$^{***}$ & 0.000 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

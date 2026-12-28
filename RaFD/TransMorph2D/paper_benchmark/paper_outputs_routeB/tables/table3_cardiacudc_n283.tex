@@ -1,0 +1,35 @@
+\begin{table*}[t]
+\centering
+\caption{True cross-continent multi-center external zero-shot generalization on Chinese CardiacUDC ($N=283$ strictly deduplicated videos across Philips/Hitachi multi-center hospitals: Site~G $147$ + Site~R $136$, no per-video vendor tags; 566 max/min-LV-area proxy pairs, excluding 7 upstream twins and 1 image-audit duplicate \texttt{Site\_R\_126/patient-90-4}). Models are trained strictly on 68 French GE Vivid~E95 TED patients with zero retraining. Fold$_{\mathrm{FG}}$ denotes 4-direction discrete Jacobian folding within the cardiac-foreground ROI (4-chamber union: LV/LA/RA/RV). UNetSeg2D direct segmentation predicts both ED and ES blindly without source contours (asymmetric vs.\ registration contour propagation); its LV FAC MAE is computed over $n=283/283$ valid videos (0 videos had empty predicted ED LV area). Significance in the pure unsupervised block vs.\ PhaseCycleDiff v3.1 (\texttt{rb\_v01}): video-level paired Wilcoxon ($N=283$), Holm--Bonferroni ($^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$).}
+\label{tab:cardiacudc}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Method & Site~G 4-Ch $\uparrow$ & Site~R 4-Ch $\uparrow$ & Overall 4-Ch $\uparrow$ & LV $\uparrow$ & Unseen 3-Ch (LA/RA/RV) $\uparrow$ & 4-Dir Fold Glob/FG (\%) $\downarrow$ & LV FAC MAE (\%) $\downarrow$ & FAC $r$ (Bias) \\
+\midrule
+\multicolumn{9}{l}{\textit{Pure Unsupervised Registration (Trained on French TED, $\lambda_{\mathrm{dice}}=0$)}} \\
+Identity & 0.7139 & 0.7336 & 0.7233$^{***}$ & 0.6584 & 0.7450 & 0.000/0.000 & 47.27 & -- (-47.3) \\
+SITK B-Spline & 0.7478 & 0.7822 & 0.7644$^{***}$ & 0.7238 & 0.7779 & 0.000/0.000 & 35.72 & 0.023 (-35.7) \\
+SITK SymDemons & 0.7921 & 0.8143 & 0.8027$^{***}$ & 0.8328 & 0.7927 & 1.207/4.291 & 15.83 & 0.349 (-14.4) \\
+SITK DiffDemons & 0.7968 & 0.8153 & 0.8057$^{***}$ & 0.8331 & 0.7965 & 0.000/0.000 & 15.86 & 0.366 (-14.5) \\
+Farneback & 0.8029 & 0.8187 & 0.8105$^{***}$ & 0.7901 & 0.8173 & 1.778/6.442 & 22.43 & 0.082 (-22.1) \\
+DIS Flow & 0.8024 & 0.8317 & 0.8165$^{***}$ & 0.8201 & 0.8153 & 1.173/4.920 & 21.59 & 0.279 (-21.3) \\
+TransMorph-Small (Strong) & 0.7624 & 0.7803 & 0.7710$^{***}$ & 0.7347 & 0.7831 & 0.682/2.030 & 33.91 & 0.230 (-33.9) \\
+LapIRN-2D & 0.8075 & 0.8264 & 0.8166$^{***}$ & 0.8141 & 0.8174 & 0.058/0.184 & 18.84 & 0.468 (-18.6) \\
+LapIRN-2D + TransSG & 0.8113 & 0.8275 & 0.8191$^{***}$ & 0.8137 & 0.8209 & 0.079/0.292 & 18.67 & 0.502 (-18.4) \\
+CorrMLP-2D & 0.8355 & 0.8559 & 0.8453$^{***}$ & 0.8448 & 0.8454 & 0.058/0.182 & 12.99 & 0.531 (-11.9) \\
+CorrMLP-2D + TransSG & 0.8520 & 0.8628 & 0.8572 & 0.8510 & 0.8592 & 0.078/0.224 & 12.28 & 0.500 (-11.0) \\
+PhaseCycleDiff v3 (Gate) & 0.8406 & 0.8540 & 0.8470$^{***}$ & 0.8462 & 0.8473 & 0.071/0.246 & 12.24 & 0.546 (-10.8) \\
+PhaseCycleDiff v3.1 (Vel-Only) & 0.8435 & 0.8585 & 0.8507$^{***}$ & 0.8479 & 0.8517 & 0.009/0.027 & 12.15 & 0.535 (-10.6) \\
+PhaseCycleDiff v3.1 (No-Corr) & 0.8378 & 0.8512 & 0.8443$^{***}$ & 0.8452 & 0.8440 & 0.000/0.000 & 13.30 & 0.527 (-12.2) \\
+PhaseCycleDiff v3.1 (Ours) & 0.8491 & 0.8631 & 0.8558 & 0.8536 & 0.8565 & 0.000/0.001 & 12.54 & 0.535 (-11.3) \\
+PhaseCycleDiff v3.1 (Raw-SSIM) & 0.8524 & 0.8652 & 0.8585$^{***}$ & 0.8561 & 0.8593 & 0.000/0.000 & 12.25 & 0.535 (-10.8) \\
+\midrule
+\multicolumn{9}{l}{\textit{Weakly-Supervised Registration ($\lambda_{\mathrm{dice}}=0.5$) \& Supervised Direct Segmentation Reference}} \\
+PhaseCycleDiff v3-W (Gate) & 0.8425 & 0.8602 & 0.8510 & 0.8528 & 0.8504 & 0.023/0.076 & 12.00 & 0.530 (-10.3) \\
+PhaseCycleDiff v3.1-W (Ours) & 0.8551 & 0.8663 & 0.8605 & 0.8542 & 0.8626 & 0.000/0.000 & 12.78 & 0.537 (-11.7) \\
+\textit{UNetSeg2D (Direct Seg, blind)} & LV 0.1399 & LV 0.0635 & N/A & 0.1032 & N/A & N/A & 48.62$^{\dagger}$ & -- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

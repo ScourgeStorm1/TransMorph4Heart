@@ -1,12 +1,22 @@
-torch>=2.1
-torchvision>=0.16
-numpy>=1.24
-scipy>=1.11
-Pillow>=10.0
-matplotlib>=3.7
-timm>=0.9
+# Core deep learning (install matching PyTorch CUDA 12.x build from https://pytorch.org)
+torch>=2.1.0
+torchvision>=0.16.0
+timm>=0.9.12
 ml-collections>=0.1.1
-natsort>=8.4
-pytorch-msssim>=1.0
-SimpleITK>=2.3
-pytest>=8.0
+pytorch-msssim>=1.0.0
+
+# Scientific computing, medical I/O & optical flow / classical registration
+numpy>=1.24.0
+scipy>=1.11.0
+pandas>=2.0.0
+SimpleITK>=2.3.0
+opencv-python-headless>=4.8.0
+Pillow>=10.0.0
+natsort>=8.4.0
+
+# Plotting, external dataset streaming & testing
+matplotlib>=3.7.0
+pyarrow>=14.0.0
+requests>=2.31.0
+certifi>=2023.7.22
+pytest>=8.0.0

@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\caption{Weakly-supervised registration benchmark (Track B, matched $\lambda_{\mathrm{dice}}=0.5$, canonical TED $N=16$ patients / 64 pairs, external CAMUS $N=100$, and multi-center China CardiacUDC $N=283$). Significance vs.\ PhaseCycleDiff v3.1-W: exact patient-level Wilcoxon, Holm--Bonferroni ($^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$).}
+\label{tab:ted_weak}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+Method & Dice $\uparrow$ & ED$\rightarrow$ES $\uparrow$ & HD95 (mm) $\downarrow$ & Fold$_H$ 1d/4d (\%) $\downarrow$ & EF$_{\mathrm{dir}}$ MAE $\downarrow$ & CAMUS 4CH/2CH $\uparrow$ & CardiacUDC 4-Ch $\uparrow$ \\
+\midrule
+VoxelMorph-2D-W & 0.8461$\pm$0.0807$^{***}$ & 0.7948 & 6.43 & 0.075 / -- & 22.59 & 0.8197 / 0.8152 & -- \\
+VoxelMorph-Diff-W & 0.8643$\pm$0.0881$^{***}$ & 0.8139 & 5.10 & 0.000 / -- & 19.64 & 0.8360 / 0.8302 & -- \\
+LapIRN-2D-W & 0.8855$\pm$0.0670$^{*}$ & 0.8474 & 4.44 & 0.031 / -- & 11.79 & 0.8682 / 0.8564 & -- \\
+TransMorph-BSpl-W & 0.8849$\pm$0.0724$^{*}$ & 0.8454 & 4.52 & 0.003 / -- & 10.34 & 0.8640 / 0.8545 & -- \\
+TransMorph-Small-W (s=2.5) & 0.8696$\pm$0.0790$^{**}$ & 0.8249 & 5.31 & 0.031 / -- & 14.53 & 0.8439 / 0.8374 & -- \\
+TransMorphDiff-Small-W & 0.8718$\pm$0.0704$^{***}$ & 0.8294 & 5.19 & 0.001 / -- & 13.96 & 0.8504 / 0.8407 & -- \\
+PhaseCycleDiff v3-W (Gate) & 0.8946$\pm$0.0394$^{***}$ & 0.8703 & 3.99 & 0.012 / 0.074 & 6.55 & 0.8858 / 0.8747 & 0.8510 \\
+PhaseCycleDiff v3.1-W (Ours) & 0.9023$\pm$0.0377 & 0.8782 & 3.80 & 0.000 / 0.000 & 6.73 & 0.8884 / 0.8771 & 0.8605 \\
+\midrule
+\textit{UNetSeg2D (Direct Seg, ref)} & ES 0.8473 & 0.8473 & 5.58 & N/A & 6.01 & 0.8595/0.8335 & LV 0.1032 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

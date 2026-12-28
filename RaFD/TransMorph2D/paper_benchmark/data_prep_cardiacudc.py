@@ -293,7 +293,7 @@ def prepare_cardiacudc(
         "dataset": "MedOtter/CardiacUDC (Apache-2.0)",
         "source_url": PARQUET_URL,
         "provenance": {
-            "cohort_origin": "Multi-center Chinese clinical echocardiography (Site G & Site R; multi-vendor Philips/GE A4C)",
+            "cohort_origin": "Multi-center Chinese clinical echocardiography (Site G & Site R; Philips/Hitachi hospitals, GraphEcho/CardiacUDA, ICCV 2023; no per-video vendor tags)",
             "ted_camus_origin": "University Hospital of Saint-Etienne, France (curated by CREATIS, GE Vivid E95)",
             "cross_continent_zero_overlap": True,
             "annotation_labels": {"0": "BG", "1": "LV", "2": "LA", "3": "RA", "4": "RV"},

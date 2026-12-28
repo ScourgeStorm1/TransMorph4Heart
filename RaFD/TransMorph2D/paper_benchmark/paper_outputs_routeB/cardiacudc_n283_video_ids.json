@@ -1,0 +1,1437 @@
+{
+  "dataset": "MedOtter/CardiacUDC (GraphEcho/CardiacUDA, ICCV 2023)",
+  "cohort_origin": "Chinese multi-center hospitals (Philips/Hitachi; Site G & Site R without per-video vendor tags)",
+  "raw_published_videos": 284,
+  "raw_published_pairs": 568,
+  "retained_videos": 283,
+  "retained_pairs": 566,
+  "retained_by_site": {
+    "G": 147,
+    "R": 136
+  },
+  "excluded_upstream_duplicates": [
+    {
+      "video_id": "Site_R_126/patient-90-4",
+      "site": "R",
+      "matched_retained_video_id": "Site_R_126/patient-89-4",
+      "reason": "Upstream bitwise-identical ES frame (MAE=0.00000 at frame 15; adjacent ED frames 3 vs 4 MAE=0.00878) detected by all-pairs (40,186) image audit."
+    }
+  ],
+  "retained_video_ids": [
+    {
+      "video_id": "Site_G_100/patient1-4",
+      "group_id": "Site_G_100/patient1-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient10-4",
+      "group_id": "Site_G_100/patient10-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient100-4",
+      "group_id": "Site_G_100/patient100-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient11-4",
+      "group_id": "Site_G_100/patient11-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient12-4",
+      "group_id": "Site_G_100/patient12-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient14-4",
+      "group_id": "Site_G_100/patient14-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient15-4",
+      "group_id": "Site_G_100/patient15-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient16-4",
+      "group_id": "Site_G_100/patient16-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient17-4",
+      "group_id": "Site_G_100/patient17-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient18-4",
+      "group_id": "Site_G_100/patient18-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient19-4",
+      "group_id": "Site_G_100/patient19-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient2-4",
+      "group_id": "Site_G_100/patient2-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient20-4",
+      "group_id": "Site_G_100/patient20-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient21-4",
+      "group_id": "Site_G_100/patient21-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient22-4",
+      "group_id": "Site_G_100/patient22-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient23-4",
+      "group_id": "Site_G_100/patient23-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient24-4",
+      "group_id": "Site_G_100/patient24-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient25-4",
+      "group_id": "Site_G_100/patient25-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient26-4",
+      "group_id": "Site_G_100/patient26-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient27-4",
+      "group_id": "Site_G_100/patient27-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient28-4",
+      "group_id": "Site_G_100/patient28-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient29-4",
+      "group_id": "Site_G_100/patient29-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient3-4",
+      "group_id": "Site_G_100/patient3-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient30-4",
+      "group_id": "Site_G_100/patient30-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient31-4",
+      "group_id": "Site_G_100/patient31-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient32-4",
+      "group_id": "Site_G_100/patient32-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient33-4",
+      "group_id": "Site_G_100/patient33-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient34-4",
+      "group_id": "Site_G_100/patient34-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient35-4",
+      "group_id": "Site_G_100/patient35-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient36-4",
+      "group_id": "Site_G_100/patient36-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient37-4",
+      "group_id": "Site_G_100/patient37-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient38-4",
+      "group_id": "Site_G_100/patient38-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient39-4",
+      "group_id": "Site_G_100/patient39-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient4-4",
+      "group_id": "Site_G_100/patient4-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient40-4",
+      "group_id": "Site_G_100/patient40-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient41-4",
+      "group_id": "Site_G_100/patient41-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient42-4",
+      "group_id": "Site_G_100/patient42-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient43-4",
+      "group_id": "Site_G_100/patient43-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient44-4",
+      "group_id": "Site_G_100/patient44-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient45-4",
+      "group_id": "Site_G_100/patient45-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient46-4",
+      "group_id": "Site_G_100/patient46-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient47-4",
+      "group_id": "Site_G_100/patient47-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient48-4",
+      "group_id": "Site_G_100/patient48-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient49-4",
+      "group_id": "Site_G_100/patient49-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient50-4",
+      "group_id": "Site_G_100/patient50-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient51-4",
+      "group_id": "Site_G_100/patient51-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient52-4",
+      "group_id": "Site_G_100/patient52-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient53-4",
+      "group_id": "Site_G_100/patient53-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient54-4",
+      "group_id": "Site_G_100/patient54-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient55-4",
+      "group_id": "Site_G_100/patient55-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient56-4",
+      "group_id": "Site_G_100/patient56-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient57-4",
+      "group_id": "Site_G_100/patient57-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient58-4",
+      "group_id": "Site_G_100/patient58-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient59-4",
+      "group_id": "Site_G_100/patient59-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient6-4",
+      "group_id": "Site_G_100/patient6-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient60-4",
+      "group_id": "Site_G_100/patient60-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient61-4",
+      "group_id": "Site_G_100/patient61-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient62-4",
+      "group_id": "Site_G_100/patient62-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient63-4",
+      "group_id": "Site_G_100/patient63-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient64-4",
+      "group_id": "Site_G_100/patient64-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient65-4",
+      "group_id": "Site_G_100/patient65-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient66-4",
+      "group_id": "Site_G_100/patient66-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient67-4",
+      "group_id": "Site_G_100/patient67-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient68-4",
+      "group_id": "Site_G_100/patient68-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient7-4",
+      "group_id": "Site_G_100/patient7-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient70-4",
+      "group_id": "Site_G_100/patient70-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient71-4",
+      "group_id": "Site_G_100/patient71-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient72-4",
+      "group_id": "Site_G_100/patient72-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient73-4",
+      "group_id": "Site_G_100/patient73-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient74-4",
+      "group_id": "Site_G_100/patient74-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient75-4",
+      "group_id": "Site_G_100/patient75-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient76-4",
+      "group_id": "Site_G_100/patient76-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient77-4",
+      "group_id": "Site_G_100/patient77-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient78-4",
+      "group_id": "Site_G_100/patient78-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient79-4",
+      "group_id": "Site_G_100/patient79-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient8-4",
+      "group_id": "Site_G_100/patient8-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient80-4",
+      "group_id": "Site_G_100/patient80-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient81-4",
+      "group_id": "Site_G_100/patient81-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient82-4",
+      "group_id": "Site_G_100/patient82-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient83-4",
+      "group_id": "Site_G_100/patient83-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient84-4",
+      "group_id": "Site_G_100/patient84-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient85-4",
+      "group_id": "Site_G_100/patient85-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient86-4",
+      "group_id": "Site_G_100/patient86-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient87-4",
+      "group_id": "Site_G_100/patient87-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient88-4",
+      "group_id": "Site_G_100/patient88-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient89-4",
+      "group_id": "Site_G_100/patient89-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient9-4",
+      "group_id": "Site_G_100/patient9-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient90-4",
+      "group_id": "Site_G_100/patient90-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient91-4",
+      "group_id": "Site_G_100/patient91-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient92-4",
+      "group_id": "Site_G_100/patient92-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient93-4",
+      "group_id": "Site_G_100/patient93-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient94-4",
+      "group_id": "Site_G_100/patient94-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient95-4",
+      "group_id": "Site_G_100/patient95-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient96-4",
+      "group_id": "Site_G_100/patient96-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient97-4",
+      "group_id": "Site_G_100/patient97-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient98-4",
+      "group_id": "Site_G_100/patient98-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_100/patient99-4",
+      "group_id": "Site_G_100/patient99-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-1-4",
+      "group_id": "Site_G_20/patient-1-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-10-4",
+      "group_id": "Site_G_20/patient-10-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-11-4",
+      "group_id": "Site_G_20/patient-11-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-12-4",
+      "group_id": "Site_G_20/patient-12-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-13-4",
+      "group_id": "Site_G_20/patient-13-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-14-4",
+      "group_id": "Site_G_20/patient-14-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-15-4",
+      "group_id": "Site_G_20/patient-15-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-16-4",
+      "group_id": "Site_G_20/patient-16-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-17-4",
+      "group_id": "Site_G_20/patient-17-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-18-4",
+      "group_id": "Site_G_20/patient-18-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-19-4",
+      "group_id": "Site_G_20/patient-19-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-2-4",
+      "group_id": "Site_G_20/patient-2-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-20-4",
+      "group_id": "Site_G_20/patient-20-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-21-4",
+      "group_id": "Site_G_20/patient-21-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-3-4",
+      "group_id": "Site_G_20/patient-3-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-4-4",
+      "group_id": "Site_G_20/patient-4-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-5-4",
+      "group_id": "Site_G_20/patient-5-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-6-4",
+      "group_id": "Site_G_20/patient-6-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-7-4",
+      "group_id": "Site_G_20/patient-7-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-8-4",
+      "group_id": "Site_G_20/patient-8-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_20/patient-9-4",
+      "group_id": "Site_G_20/patient-9-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-1-4",
+      "group_id": "Site_G_29/patient-1-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-10-4",
+      "group_id": "Site_G_29/patient-10-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-11-4",
+      "group_id": "Site_G_29/patient-11-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-12-4",
+      "group_id": "Site_G_29/patient-12-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-13-4",
+      "group_id": "Site_G_29/patient-13-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-14-4",
+      "group_id": "Site_G_29/patient-14-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-15-4",
+      "group_id": "Site_G_29/patient-15-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-16-4",
+      "group_id": "Site_G_29/patient-16-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-17-4",
+      "group_id": "Site_G_29/patient-17-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-18-4",
+      "group_id": "Site_G_29/patient-18-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-19-4",
+      "group_id": "Site_G_29/patient-19-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-2-4",
+      "group_id": "Site_G_29/patient-2-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-20-4",
+      "group_id": "Site_G_29/patient-20-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-21-4",
+      "group_id": "Site_G_29/patient-21-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-22-4",
+      "group_id": "Site_G_29/patient-22-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-23-4",
+      "group_id": "Site_G_29/patient-23-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-24-4",
+      "group_id": "Site_G_29/patient-24-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-25-4",
+      "group_id": "Site_G_29/patient-25-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-26-4",
+      "group_id": "Site_G_29/patient-26-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-27-4",
+      "group_id": "Site_G_29/patient-27-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-28-4",
+      "group_id": "Site_G_29/patient-28-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-29-4",
+      "group_id": "Site_G_29/patient-29-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-3-4",
+      "group_id": "Site_G_29/patient-3-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-4-4",
+      "group_id": "Site_G_29/patient-4-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-5-4",
+      "group_id": "Site_G_29/patient-5-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-6-4",
+      "group_id": "Site_G_29/patient-6-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-7-4",
+      "group_id": "Site_G_29/patient-7-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-8-4",
+      "group_id": "Site_G_29/patient-8-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_G_29/patient-9-4",
+      "group_id": "Site_G_29/patient-9-4",
+      "site": "G"
+    },
+    {
+      "video_id": "Site_R_126/patient-11-4",
+      "group_id": "Site_R_126/patient-11-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-12-4",
+      "group_id": "Site_R_126/patient-12-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-13-4",
+      "group_id": "Site_R_126/patient-13-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-14-4",
+      "group_id": "Site_R_126/patient-14-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-15-4",
+      "group_id": "Site_R_126/patient-15-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-16-4",
+      "group_id": "Site_R_126/patient-16-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-17-4",
+      "group_id": "twin::patient-17-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-18-4",
+      "group_id": "Site_R_126/patient-18-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-19-4",
+      "group_id": "Site_R_126/patient-19-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-2-4",
+      "group_id": "Site_R_126/patient-2-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-20-4",
+      "group_id": "Site_R_126/patient-20-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-21-4",
+      "group_id": "Site_R_126/patient-21-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-22-4",
+      "group_id": "Site_R_126/patient-22-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-23-4",
+      "group_id": "Site_R_126/patient-23-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-24-4",
+      "group_id": "Site_R_126/patient-24-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-25-4",
+      "group_id": "Site_R_126/patient-25-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-26-4",
+      "group_id": "Site_R_126/patient-26-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-27-4",
+      "group_id": "Site_R_126/patient-27-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-28-4",
+      "group_id": "Site_R_126/patient-28-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-29-4",
+      "group_id": "Site_R_126/patient-29-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-30-4",
+      "group_id": "Site_R_126/patient-30-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-31-4",
+      "group_id": "Site_R_126/patient-31-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-33-4",
+      "group_id": "Site_R_126/patient-33-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-34-4",
+      "group_id": "Site_R_126/patient-34-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-35-4",
+      "group_id": "twin::patient-35-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-36-4",
+      "group_id": "Site_R_126/patient-36-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-37-4",
+      "group_id": "Site_R_126/patient-37-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-38-4",
+      "group_id": "Site_R_126/patient-38-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-39-4",
+      "group_id": "twin::patient-39-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-4-4",
+      "group_id": "Site_R_126/patient-4-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-40-4",
+      "group_id": "Site_R_126/patient-40-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-41-4",
+      "group_id": "Site_R_126/patient-41-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-42-4",
+      "group_id": "Site_R_126/patient-42-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-43-4",
+      "group_id": "Site_R_126/patient-43-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-44-4",
+      "group_id": "twin::patient-44-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-45-4",
+      "group_id": "Site_R_126/patient-45-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-46-4",
+      "group_id": "Site_R_126/patient-46-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-47-4",
+      "group_id": "Site_R_126/patient-47-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-48-4",
+      "group_id": "Site_R_126/patient-48-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-5-4",
+      "group_id": "twin::patient-5-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-52-4",
+      "group_id": "Site_R_126/patient-52-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-53-4",
+      "group_id": "Site_R_126/patient-53-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-54-4",
+      "group_id": "Site_R_126/patient-54-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-55-4",
+      "group_id": "Site_R_126/patient-55-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-56-4",
+      "group_id": "Site_R_126/patient-56-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-57-4",
+      "group_id": "Site_R_126/patient-57-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-58-4",
+      "group_id": "Site_R_126/patient-58-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-59-4",
+      "group_id": "Site_R_126/patient-59-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-6-4",
+      "group_id": "Site_R_126/patient-6-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-61-4",
+      "group_id": "Site_R_126/patient-61-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-62-4",
+      "group_id": "Site_R_126/patient-62-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-63-4",
+      "group_id": "Site_R_126/patient-63-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-64-4",
+      "group_id": "twin::patient-64-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-65-4",
+      "group_id": "Site_R_126/patient-65-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-66-4",
+      "group_id": "Site_R_126/patient-66-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-67-4",
+      "group_id": "twin::patient-67-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-68-4",
+      "group_id": "Site_R_126/patient-68-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-69-4",
+      "group_id": "Site_R_126/patient-69-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-7-4",
+      "group_id": "Site_R_126/patient-7-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-70-4",
+      "group_id": "Site_R_126/patient-70-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-71-4",
+      "group_id": "Site_R_126/patient-71-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-72-4",
+      "group_id": "Site_R_126/patient-72-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-73-4",
+      "group_id": "Site_R_126/patient-73-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-74-4",
+      "group_id": "Site_R_126/patient-74-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-75-4",
+      "group_id": "Site_R_126/patient-75-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-76-4",
+      "group_id": "Site_R_126/patient-76-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-77-4",
+      "group_id": "Site_R_126/patient-77-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-78-4",
+      "group_id": "Site_R_126/patient-78-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-79-4",
+      "group_id": "Site_R_126/patient-79-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-8-4",
+      "group_id": "Site_R_126/patient-8-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-80-4",
+      "group_id": "Site_R_126/patient-80-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-81-4",
+      "group_id": "Site_R_126/patient-81-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-82-4",
+      "group_id": "Site_R_126/patient-82-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-83-4",
+      "group_id": "Site_R_126/patient-83-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-84-4",
+      "group_id": "Site_R_126/patient-84-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-85-4",
+      "group_id": "Site_R_126/patient-85-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-86-4",
+      "group_id": "Site_R_126/patient-86-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-87-4",
+      "group_id": "Site_R_126/patient-87-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-88-4",
+      "group_id": "Site_R_126/patient-88-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-89-4",
+      "group_id": "Site_R_126/patient-89-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-9-4",
+      "group_id": "Site_R_126/patient-9-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-91-4",
+      "group_id": "Site_R_126/patient-91-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_126/patient-92-4",
+      "group_id": "Site_R_126/patient-92-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-1-4",
+      "group_id": "Site_R_52/patient-1-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-10-4",
+      "group_id": "Site_R_52/patient-10-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-11-4",
+      "group_id": "Site_R_52/patient-11-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-12-4",
+      "group_id": "Site_R_52/patient-12-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-13-4",
+      "group_id": "Site_R_52/patient-13-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-14-4",
+      "group_id": "Site_R_52/patient-14-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-15-4",
+      "group_id": "Site_R_52/patient-15-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-16-4",
+      "group_id": "Site_R_52/patient-16-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-17-4",
+      "group_id": "Site_R_52/patient-17-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-18-4",
+      "group_id": "Site_R_52/patient-18-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-19-4",
+      "group_id": "Site_R_52/patient-19-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-2-4",
+      "group_id": "Site_R_52/patient-2-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-20-4",
+      "group_id": "Site_R_52/patient-20-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-21-4",
+      "group_id": "Site_R_52/patient-21-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-22-4",
+      "group_id": "Site_R_52/patient-22-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-23-4",
+      "group_id": "Site_R_52/patient-23-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-24-4",
+      "group_id": "Site_R_52/patient-24-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-25-4",
+      "group_id": "Site_R_52/patient-25-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-26-4",
+      "group_id": "Site_R_52/patient-26-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-27-4",
+      "group_id": "Site_R_52/patient-27-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-28-4",
+      "group_id": "Site_R_52/patient-28-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-29-4",
+      "group_id": "Site_R_52/patient-29-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-3-4",
+      "group_id": "Site_R_52/patient-3-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-30-4",
+      "group_id": "Site_R_52/patient-30-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-31-4",
+      "group_id": "Site_R_52/patient-31-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-32-4",
+      "group_id": "Site_R_52/patient-32-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-33-4",
+      "group_id": "Site_R_52/patient-33-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-34-4",
+      "group_id": "Site_R_52/patient-34-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-35-4",
+      "group_id": "Site_R_52/patient-35-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-36-4",
+      "group_id": "Site_R_52/patient-36-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-37-4",
+      "group_id": "Site_R_52/patient-37-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-38-4",
+      "group_id": "Site_R_52/patient-38-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-39-4",
+      "group_id": "Site_R_52/patient-39-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-4-4",
+      "group_id": "Site_R_52/patient-4-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-40-4",
+      "group_id": "Site_R_52/patient-40-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-41-4",
+      "group_id": "Site_R_52/patient-41-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-42-4",
+      "group_id": "Site_R_52/patient-42-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-43-4",
+      "group_id": "Site_R_52/patient-43-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-44-4",
+      "group_id": "Site_R_52/patient-44-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-45-4",
+      "group_id": "Site_R_52/patient-45-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-46-4",
+      "group_id": "Site_R_52/patient-46-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-47-4",
+      "group_id": "Site_R_52/patient-47-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-48-4",
+      "group_id": "Site_R_52/patient-48-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-49-4",
+      "group_id": "Site_R_52/patient-49-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-5-4",
+      "group_id": "Site_R_52/patient-5-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-50-4",
+      "group_id": "Site_R_52/patient-50-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-51-4",
+      "group_id": "Site_R_52/patient-51-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-52-4",
+      "group_id": "Site_R_52/patient-52-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-6-4",
+      "group_id": "Site_R_52/patient-6-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-7-4",
+      "group_id": "Site_R_52/patient-7-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-8-4",
+      "group_id": "Site_R_52/patient-8-4",
+      "site": "R"
+    },
+    {
+      "video_id": "Site_R_52/patient-9-4",
+      "group_id": "Site_R_52/patient-9-4",
+      "site": "R"
+    },
+    {
+      "video_id": "label_all_frame/patient-60-4",
+      "group_id": "twin::patient-60-4",
+      "site": "R"
+    }
+  ]
+}
